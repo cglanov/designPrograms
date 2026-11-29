@@ -33,7 +33,7 @@ body {
   line-height: 1.3;
 }
 
-/* CRT Scanlines Overlay */
+/* CRT Scanlines Overlay (1985 Mode) */
 body::before {
   content: "";
   position: fixed;
@@ -48,7 +48,7 @@ body::before {
   z-index: 999;
 }
 
-/* Soft Vignette */
+/* Soft Vignette (1985 Mode) */
 body::after {
   content: "";
   position: fixed;
@@ -73,10 +73,10 @@ body::after {
   max-height: 100vh;
   overflow: hidden;
   background: var(--terminal-bg);
-  padding: 0.45rem 0.65rem 0.65rem;
+  padding: 0.4rem 0.65rem 0.65rem;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.35rem;
   position: relative;
   z-index: 1;
 }
@@ -85,32 +85,10 @@ body::after {
 .top-utility-bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 0.75rem;
   flex-shrink: 0;
-  min-height: 1.35rem;
-}
-
-.status-line {
-  font-size: 0.78rem;
-  line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.cursor {
-  display: inline-block;
-  width: 0.52em;
-  height: 0.92em;
-  background-color: var(--phosphor);
-  vertical-align: text-bottom;
-  margin-left: 4px;
-  animation: blink 1s steps(1) infinite;
-}
-
-@keyframes blink {
-  50% { opacity: 0; }
+  min-height: 1.25rem;
 }
 
 .error-box {
@@ -306,7 +284,7 @@ body::after {
   border-color: var(--phosphor);
 }
 
-/* Compact Action Widgets: Programs, Bell, Whiteboard */
+/* Compact Action Widgets: Programs, Bell, Whiteboard, Theme */
 .panel.dash-widget.control-widget {
   padding: 0.25rem 0.4rem 0.38rem;
   gap: 0.22rem;
@@ -329,6 +307,22 @@ body::after {
   min-height: 0;
   display: flex;
   align-items: stretch;
+}
+
+.theme-toggle-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.28rem;
+}
+
+.theme-widget.is-tall .theme-toggle-group {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+.theme-widget .fill-btn {
+  font-size: var(--theme-btn-font, 13px);
+  padding: 0 0.2rem;
 }
 
 .programs-widget .program-select {
@@ -842,4 +836,294 @@ body::after {
   padding: 0.45rem 0.85rem;
   font-size: 0.82rem;
   box-shadow: 0 0 12px var(--phosphor-glow);
+}
+
+/* ==========================================================================
+   1997 LATE-90s NOSTALGIC WEB PORTAL AESTHETIC
+   ========================================================================== */
+
+body.theme-1997 {
+  --bg-color: #0b1b3d;
+  --terminal-bg: #0f2552;
+  --surface-hover: #dbeafe;
+  --phosphor: #000044;
+  --phosphor-dim: #3b426e;
+  --phosphor-border: #7b84a8;
+  --phosphor-glow: rgba(0, 102, 204, 0.3);
+  --amber: #b45309;
+  --error-color: #cc0033;
+  font-family: 'Trebuchet MS', 'Verdana', 'Geneva', sans-serif;
+  color: #000044;
+}
+
+/* Disable CRT scanlines and dark vignette in 1997 mode */
+body.theme-1997::before,
+body.theme-1997::after {
+  display: none;
+}
+
+/* Classic 1997 Tiled Starfield / Blueprint Backdrop */
+body.theme-1997 .terminal-frame {
+  background-color: #0a1938;
+  background-image:
+    radial-gradient(#ffffff 1px, transparent 1px),
+    radial-gradient(#66ccff 1px, transparent 1px),
+    linear-gradient(180deg, #07122b 0%, #102a5c 50%, #091b40 100%);
+  background-size: 90px 90px, 130px 130px, 100% 100%;
+  background-position: 0 0, 45px 45px, 0 0;
+}
+
+body.theme-1997 .dim {
+  color: #464e7a;
+}
+
+/* 3D Beveled Silver-Periwinkle 1997 Table Windows */
+body.theme-1997 .panel.dash-widget {
+  background: linear-gradient(180deg, #e8eaf6 0%, #d4d7eb 100%);
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #596187;
+  border-bottom: 2px solid #596187;
+  border-radius: 0;
+  box-shadow: 3px 3px 0 rgba(0, 0, 25, 0.45);
+  padding: 3px 5px 5px;
+}
+
+body.theme-1997 .panel.dash-widget:hover {
+  border-top-color: #ffffff;
+  border-left-color: #ffffff;
+  border-right-color: #3a4268;
+  border-bottom-color: #3a4268;
+}
+
+body.theme-1997 .panel.dash-widget.is-dragging,
+body.theme-1997 .panel.dash-widget.is-resizing {
+  box-shadow: 5px 5px 0 rgba(0, 0, 25, 0.65), 0 0 0 2px #00ccff;
+}
+
+/* Classic Netscape / Windows 98 / Mac OS 8 Gradient Title Bars */
+body.theme-1997 .panel-header,
+body.theme-1997 .mini-drag-bar {
+  background: linear-gradient(90deg, #000080 0%, #1064b8 65%, #009999 100%);
+  color: #ffffff;
+  font-family: 'Verdana', 'Geneva', sans-serif;
+  font-weight: 700;
+  text-shadow: 1px 1px 0 #000033;
+  border-bottom: 1px solid #454d73;
+  padding: 3px 6px;
+  margin: -1px -3px 2px;
+}
+
+body.theme-1997 .mini-drag-bar {
+  padding: 2px 5px;
+  margin: -1px -2px 2px;
+}
+
+body.theme-1997 .grip-dots {
+  color: #99ffff;
+  opacity: 0.95;
+}
+
+body.theme-1997 .panel-header .dim {
+  color: #ccffff;
+  font-weight: 400;
+}
+
+/* Raised 3D Beveled 1997 Buttons */
+body.theme-1997 .term-btn {
+  background: linear-gradient(180deg, #f4f5fa 0%, #cfd3e6 100%);
+  color: #000055;
+  font-weight: 700;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #5c648a;
+  border-bottom: 2px solid #5c648a;
+  border-radius: 0;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+body.theme-1997 .term-btn:hover,
+body.theme-1997 .term-btn:focus-visible {
+  background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
+  color: #0000aa;
+}
+
+body.theme-1997 .term-btn:active,
+body.theme-1997 .term-btn.active {
+  background: linear-gradient(180deg, #b8c4e6 0%, #dce4f7 100%);
+  border-top: 2px solid #4c5478;
+  border-left: 2px solid #4c5478;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  box-shadow: inset 1px 1px 2px rgba(0, 0, 50, 0.25);
+  color: #000080;
+}
+
+body.theme-1997 .term-btn.danger {
+  color: #990022;
+}
+
+body.theme-1997 .term-btn.danger:hover {
+  background: linear-gradient(180deg, #ffe4e6 0%, #fecdd3 100%);
+  color: #cc0033;
+}
+
+/* Sunken 3D White Form Dropdowns & Inputs */
+body.theme-1997 .term-select,
+body.theme-1997 .grace-label input {
+  background: #ffffff;
+  color: #000044;
+  border-top: 2px solid #5c648a;
+  border-left: 2px solid #5c648a;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  border-radius: 0;
+  font-family: 'Verdana', sans-serif;
+}
+
+body.theme-1997 .filter-field {
+  color: #1e2552;
+  font-weight: 700;
+}
+
+/* Classic 1997 Roster Table with Hyperlink-Blue Student Names */
+body.theme-1997 .roster-table-wrap {
+  background: #ffffff;
+  border-top: 2px solid #5c648a;
+  border-left: 2px solid #5c648a;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+}
+
+body.theme-1997 .roster-table th {
+  background: linear-gradient(180deg, #d8dcf0 0%, #bcc3e0 100%);
+  color: #000055;
+  font-weight: 700;
+  border-bottom: 2px solid #7b84a8;
+  border-right: 1px solid #9aa2c4;
+}
+
+body.theme-1997 .roster-table td {
+  border-bottom: 1px solid #cfd5eb;
+  border-right: 1px solid #e2e6f5;
+  color: #11183c;
+}
+
+body.theme-1997 .roster-table tbody tr:nth-child(even) {
+  background: #f2f5ff;
+}
+
+body.theme-1997 .roster-table tbody tr:hover {
+  background: #cce0ff;
+}
+
+body.theme-1997 .student-pdf-btn {
+  color: #0000ee;
+  text-decoration: underline;
+  font-weight: 700;
+}
+
+body.theme-1997 .student-pdf-btn:hover {
+  color: #cc0066;
+}
+
+body.theme-1997 .student-pdf-btn .pdf-tag {
+  color: #006666;
+  text-decoration: none;
+}
+
+body.theme-1997 .pwd-cell.revealed {
+  color: #b45309;
+  font-weight: 700;
+}
+
+/* 1997 Embedded Digital Applet Counters (Clock & Timer) */
+body.theme-1997 .clock-time,
+body.theme-1997 .timer-readout {
+  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-weight: 700;
+  background: #04132b;
+  color: #00ffff;
+  padding: 2px 7px;
+  border-top: 2px solid #4b537a;
+  border-left: 2px solid #4b537a;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  text-shadow: 0 0 6px rgba(0, 255, 255, 0.55);
+}
+
+body.theme-1997 .timer-readout.deducting {
+  background: #2b040c;
+  color: #ff4455;
+  text-shadow: 0 0 6px rgba(255, 68, 85, 0.65);
+}
+
+body.theme-1997 .clock-meta {
+  color: #000055;
+  font-weight: 700;
+}
+
+body.theme-1997 .clock-meta.dim {
+  color: #006666;
+}
+
+/* 1997 Glossy Sunken Reward Tracker Bar */
+body.theme-1997 .tracker-bar-wrap {
+  background: #b8bed4;
+  border-top: 2px solid #5c648a;
+  border-left: 2px solid #5c648a;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+}
+
+body.theme-1997 .tracker-bar-fill {
+  background: linear-gradient(180deg, #66ffaa 0%, #00aa44 50%, #007722 100%);
+  box-shadow: none;
+}
+
+body.theme-1997 .tracker-bar-fill.low {
+  background: linear-gradient(180deg, #ffee66 0%, #e69900 50%, #b36b00 100%);
+}
+
+body.theme-1997 .tracker-bar-fill.critical {
+  background: linear-gradient(180deg, #ff7788 0%, #dd1133 50%, #990011 100%);
+}
+
+body.theme-1997 .tracker-big {
+  font-family: 'Georgia', 'Times New Roman', serif;
+  font-weight: 700;
+  color: #000080;
+  text-shadow: 1px 1px 0 #ffffff;
+}
+
+body.theme-1997 .tracker-units {
+  color: #005566;
+  font-weight: 700;
+}
+
+body.theme-1997 .ifthen-status {
+  color: #005566;
+  font-weight: 700;
+}
+
+body.theme-1997 .ifthen-btn .dim {
+  color: #0066cc;
+}
+
+body.theme-1997 .resize-handle[data-dir="se"]::after {
+  border-right: 2px solid #5c648a;
+  border-bottom: 2px solid #5c648a;
+}
+
+body.theme-1997 .drag-ghost {
+  border: 2px dashed #ff3366;
+  background: rgba(255, 51, 102, 0.22);
+  color: #ffffff;
+  font-weight: 700;
+  text-shadow: 1px 1px 0 #000000;
+}
+
+body.theme-1997 .wb-toolbar {
+  background: #d4d7eb;
+  border-bottom: 2px solid #5c648a;
 }
