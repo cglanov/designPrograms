@@ -42,5 +42,22 @@ export const CONFIG = {
     { startH: 10, startM: 4,  endH: 10, endM: 34, name: "K",          index: 2 },
     { startH: 10, startM: 36, endH: 11, endM: 6,  name: "preK",       index: 3 },
     { startH: 11, startM: 8,  endH: 11, endM: 38, name: "2nd & 3rd",  index: 4 }
-  ]
+  ],
+
+  pdfTracker: {
+    templateUrl: "./tracker.pdf",
+    schoolName: "Aerospace Elementary",
+    staffName: "Mr. Glanovsky",
+    scale: 1.5,
+    fontSize: 12,
+    textPositions: [
+      [176, 242],
+      [191, 281],
+      [505, 278],
+      [643, 277],
+      [261, 320],
+      [576, 319],
+      [223, 395]
+    ]
+  }
 };
