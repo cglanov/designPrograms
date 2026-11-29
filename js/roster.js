@@ -208,38 +208,47 @@ export async function initRoster({ setStatus, showError }) {
     const scheduleMap = {};
 
     for (const r of rows) {
-      const studentName = r[0] || "";
-      const teacherName = r[3] || "";
+      const studentName = (r[0] || "").trim();
+      const teacherName = (r[3] || "").trim();
       if (!studentName || !teacherName) continue;
-      if (studentName.toLowerCase() === "studentname") continue;
+      if (studentName.toLowerCase() === "name" || studentName.toLowerCase() === "studentname") {
+        continue;
+      }
 
       const entry = {
         studentName,
-        studentLastName: r[1] || "",
-        studentPreferredName: r[2] || studentName,
+        studentLastName: (r[1] || "").trim(),
+        studentPreferredName: (r[2] || studentName).trim(),
         teacherName,
-        gradeLevel: r[4] || "",
-        schedule: r[5] || "",
-        period: r[6] || "",
-        computerSeat: r[7] || "",
-        password: r[8] || "",
-        classUnitsRaw: r[9] || "",
-        halfSchedule: r[11] || "",
-        halfPeriod: r[12] || ""
+        gradeLevel: (r[4] || "").trim(),
+        schedule: (r[5] || "").trim(),
+        period: (r[6] || "").trim(),
+        computerSeat: (r[7] || "").trim(),
+        password: (r[8] || "").trim(),
+        classUnitsRaw: (r[9] || "").trim(),
+        halfSchedule: (r[11] || "").trim(),
+        halfPeriod: (r[12] || "").trim()
       };
       students.push(entry);
 
       if (entry.schedule && entry.period) {
         if (!scheduleMap[entry.schedule]) scheduleMap[entry.schedule] = {};
-        scheduleMap[entry.schedule][entry.period] = entry.teacherName;
+        const existingReg = scheduleMap[entry.schedule][entry.period];
+        if (existingReg) {
+          if (!existingReg.includes(entry.teacherName)) {
+            scheduleMap[entry.schedule][entry.period] = `${existingReg} or ${entry.teacherName}`;
+          }
+        } else {
+          scheduleMap[entry.schedule][entry.period] = entry.teacherName;
+        }
       }
 
       if (entry.halfSchedule && entry.halfPeriod) {
         if (!scheduleMap[entry.halfSchedule]) scheduleMap[entry.halfSchedule] = {};
-        const existing = scheduleMap[entry.halfSchedule][entry.halfPeriod];
-        if (existing) {
-          if (!existing.includes(entry.teacherName)) {
-            scheduleMap[entry.halfSchedule][entry.halfPeriod] = `${existing} or ${entry.teacherName}`;
+        const existingHalf = scheduleMap[entry.halfSchedule][entry.halfPeriod];
+        if (existingHalf) {
+          if (!existingHalf.includes(entry.teacherName)) {
+            scheduleMap[entry.halfSchedule][entry.halfPeriod] = `${existingHalf} or ${entry.teacherName}`;
           }
         } else {
           scheduleMap[entry.halfSchedule][entry.halfPeriod] = entry.teacherName;
@@ -252,7 +261,7 @@ export async function initRoster({ setStatus, showError }) {
 
     if (students.length === 0) {
       showError(
-        `Connected to "${CONFIG.rosterTabName}", but 0 rows had both Column A (First Name) and Column D (Teacher).`
+        `Connected to "${CONFIG.rosterTabName}", but 0 rows had both Column A (Name) and Column D (Teacher).`
       );
     }
 
