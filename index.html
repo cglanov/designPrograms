@@ -17,11 +17,14 @@
 </head>
 <body>
   <main class="terminal-frame">
-    <!-- Top Banner + Corner Clock & Timer HUD -->
+    <!-- Top Banner + Programs Dropdown + Corner Clock & Timer HUD -->
     <header class="banner">
       <div class="banner-left">
         <h1>DESIGN DASHBOARD</h1>
         <div class="quick-actions">
+          <select id="program-select" class="term-select program-select" aria-label="Launch Design Program">
+            <option value="">LOADING PROGRAMS...</option>
+          </select>
           <button type="button" id="bell-btn" class="term-btn" title="Play Notification Bell">
             [BELL]
           </button>
@@ -59,13 +62,7 @@
     <div class="error-box" id="error-box"></div>
 
     <div class="dashboard-workspace">
-      <!-- Left Sidebar: Programs from Google Sheet -->
-      <aside class="sidebar">
-        <div class="panel-header">PROGRAMS</div>
-        <section class="program-list" id="program-list" aria-label="Design Programs"></section>
-      </aside>
-
-      <!-- Main Stage: Modular Classroom Panels -->
+      <!-- Main Stage: Full-Width Modular Classroom Panels -->
       <section class="main-stage" id="main-stage">
         <!-- Behavior / Meteors / Bonus Bucks Tracker -->
         <section class="panel tracker-panel" aria-label="Behavior Tracker">
@@ -157,6 +154,9 @@
         <button type="button" class="term-btn sm active" data-wb-tool="draw">[DRAW]</button>
         <button type="button" class="term-btn sm" data-wb-tool="erase">[ERASE]</button>
         <button type="button" class="term-btn sm" data-wb-tool="fill">[FILL]</button>
+        <button type="button" id="wb-add-text-btn" class="term-btn sm" title="Add Editable Text Box">[+ TEXT]</button>
+        <button type="button" id="wb-import-btn" class="term-btn sm" title="Import Image File from Computer">[IMPORT IMG]</button>
+        <input type="file" id="wb-import-input" accept="image/*" multiple class="hidden" />
       </div>
 
       <div class="wb-group">
@@ -169,7 +169,7 @@
         <label class="wb-slider-label">
           B <input type="range" id="wb-b" min="0" max="255" value="128" />
         </label>
-        <span class="wb-swatch" id="wb-swatch" title="Current Pen Color"></span>
+        <span class="wb-swatch" id="wb-swatch" title="Current Pen / Text Color"></span>
       </div>
 
       <div class="wb-group">
@@ -180,12 +180,18 @@
       </div>
 
       <div class="wb-group">
+        <button type="button" id="wb-save-btn" class="term-btn sm" title="Save Whiteboard PNG to Desktop/boards">[SAVE PNG]</button>
         <button type="button" id="wb-theme-btn" class="term-btn sm">[BG: DARK]</button>
         <button type="button" id="wb-clear-btn" class="term-btn sm">[CLEAR]</button>
         <button type="button" id="wb-exit-btn" class="term-btn sm danger">[EXIT]</button>
       </div>
     </div>
-    <canvas id="wb-canvas"></canvas>
+
+    <div class="wb-stage" id="wb-stage">
+      <canvas id="wb-canvas"></canvas>
+      <div class="wb-objects-layer" id="wb-objects-layer"></div>
+      <div class="wb-toast hidden" id="wb-toast"></div>
+    </div>
   </div>
 </body>
 </html>
