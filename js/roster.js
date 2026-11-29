@@ -1,5 +1,6 @@
 import { CONFIG } from "./config.js";
 import { state, emit, on, getTargetStudents } from "./state.js";
+import { generateStudentTrackerPdf } from "./pdfTracker.js";
 
 // Lightweight RFC-4180 CSV parser (handles quoted commas safely)
 function parseCsv(text) {
