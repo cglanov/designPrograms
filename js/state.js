@@ -62,10 +62,11 @@ export function getTargetStudents() {
     return { header: "STUDENT", students: [] };
   }
 
+  const periodIdxStr = String(period.index);
   const schedMap = state.scheduleMap[state.selectedSchedule];
   const mappedTeacher =
     state.selectedSchedule !== "All" && schedMap
-      ? schedMap[period.name] || schedMap[period.index]
+      ? schedMap[periodIdxStr] || schedMap[period.name]
       : null;
 
   if (mappedTeacher) {
@@ -81,7 +82,9 @@ export function getTargetStudents() {
     const matchSched =
       state.selectedSchedule === "All" ||
       (isHalf ? s.halfSchedule === state.selectedSchedule : s.schedule === state.selectedSchedule);
-    const matchPeriod = isHalf ? s.halfPeriod === period.name : s.period === period.name;
+    const matchPeriod = isHalf
+      ? s.halfPeriod === periodIdxStr || s.halfPeriod === period.name
+      : s.period === periodIdxStr || s.period === period.name;
     return matchSched && matchPeriod;
   });
 
