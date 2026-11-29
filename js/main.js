@@ -4,6 +4,7 @@ import { initTracker } from "./tracker.js";
 import { initRoster } from "./roster.js";
 import { initAudio } from "./audio.js";
 import { initWhiteboard } from "./whiteboard.js";
+import { preloadTrackerPdf } from "./pdfTracker.js";
 
 const statusLine = document.getElementById("status-line");
 const errorBox = document.getElementById("error-box");
@@ -29,7 +30,8 @@ async function boot() {
 
   await Promise.all([
     initPrograms({ setStatus, showError }),
-    initRoster({ showError })
+    initRoster({ setStatus, showError }),
+    preloadTrackerPdf()
   ]);
 }
 
