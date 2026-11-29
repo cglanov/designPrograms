@@ -571,3 +571,37 @@ body::after {
     text-align: left;
   }
 }
+
+.student-pdf-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.student-pdf-btn .pdf-tag {
+  font-size: 0.72rem;
+  color: var(--phosphor-dim);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.student-pdf-btn:hover .pdf-tag,
+.student-pdf-btn:focus-visible .pdf-tag {
+  opacity: 1;
+  color: var(--phosphor);
+}
+
+.student-pdf-btn:focus-visible {
+  outline: 1px dashed var(--phosphor);
+  outline-offset: 2px;
+}
