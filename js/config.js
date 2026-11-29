@@ -5,9 +5,31 @@ export const CONFIG = {
     return `https://docs.google.com/spreadsheets/d/${this.programSheetId}/gviz/tq?tqx=out:json`;
   },
 
-  // Class roster & units CSV from the p5 dashboard
-  classesCsvUrl:
-    "https://docs.google.com/spreadsheets/d/e/2PACX-1vRM_rI169pHh1SYd0Wp_RnAQQCSH7zil20-07CPYjDExHg_gQYKxa0fbpcrEfIzVu4Iz_ggFH3T_n-9/pub?output=csv",
+  // Class roster & units Google Sheet ('masterList' tab)
+  rosterSheetId: "1_D06bA-n2N5HMlgQ7N0D_kzaRzy434jnvfm4u2Dkl7E",
+  rosterTabName: "masterList",
+  get classesCsvUrl() {
+    const tab = encodeURIComponent(this.rosterTabName);
+    return `https://docs.google.com/spreadsheets/d/${this.rosterSheetId}/gviz/tq?tqx=out:csv&sheet=${tab}`;
+  },
+
+  // Click-to-download student behavior PDF settings
+  pdfTracker: {
+    templateUrl: "./tracker.pdf",
+    schoolName: "Aerospace Elementary",
+    staffName: "Mr. Glanovsky",
+    scale: 1.5,
+    fontSize: 12,
+    textPositions: [
+      [176, 242],
+      [191, 281],
+      [505, 278],
+      [643, 277],
+      [261, 320],
+      [576, 319],
+      [223, 395]
+    ]
+  },
 
   // Change to "./audio/" if you move mp3 files into a subfolder
   audioBasePath: "./",
@@ -42,22 +64,5 @@ export const CONFIG = {
     { startH: 10, startM: 4,  endH: 10, endM: 34, name: "K",          index: 2 },
     { startH: 10, startM: 36, endH: 11, endM: 6,  name: "preK",       index: 3 },
     { startH: 11, startM: 8,  endH: 11, endM: 38, name: "2nd & 3rd",  index: 4 }
-  ],
-
-  pdfTracker: {
-    templateUrl: "./tracker.pdf",
-    schoolName: "Aerospace Elementary",
-    staffName: "Mr. Glanovsky",
-    scale: 1.5,
-    fontSize: 12,
-    textPositions: [
-      [176, 242],
-      [191, 281],
-      [505, 278],
-      [643, 277],
-      [261, 320],
-      [576, 319],
-      [223, 395]
-    ]
-  }
+  ]
 };
