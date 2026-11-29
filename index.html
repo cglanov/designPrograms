@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DESIGN DASHBOARD // TERMINAL</title>
+  <title>TERMINAL</title>
   <link rel="icon" type="image/png" href="favicon.png" />
 
   <!-- Retro CRT Monospace Fonts -->
@@ -20,7 +20,6 @@
     <!-- Top Banner + Programs Dropdown + Corner Clock & Timer HUD -->
     <header class="banner">
       <div class="banner-left">
-        <h1>DESIGN DASHBOARD</h1>
         <div class="quick-actions">
           <select id="program-select" class="term-select program-select" aria-label="Launch Design Program">
             <option value="">LOADING PROGRAMS...</option>
@@ -62,74 +61,73 @@
     <div class="error-box" id="error-box"></div>
 
     <div class="dashboard-workspace">
-      <!-- Main Stage: Full-Width Modular Classroom Panels -->
       <section class="main-stage" id="main-stage">
-        <!-- Behavior / Meteors / Bonus Bucks Tracker -->
-        <section class="panel tracker-panel" aria-label="Behavior Tracker">
+        <!-- Left Column: Full-Height Class Roster -->
+        <section class="panel roster-panel" aria-label="Class Roster">
           <div class="panel-header">
-            <span>REWARD TRACKER</span>
-            <button type="button" id="tracker-reset-btn" class="term-btn sm">[100%]</button>
+            <span>CLASS ROSTER</span>
+            <span id="roster-count" class="dim">0 STUDENTS</span>
           </div>
-          <div class="tracker-body">
-            <button type="button" id="tracker-dec-btn" class="term-btn" title="Decrease">[-]</button>
-            <div class="tracker-bar-wrap">
-              <div class="tracker-bar-fill" id="tracker-bar-fill" style="width: 100%"></div>
-            </div>
-            <button type="button" id="tracker-inc-btn" class="term-btn" title="Increase">[+]</button>
+
+          <div class="roster-filters">
+            <label class="filter-field">
+              <span>SCHEDULE</span>
+              <select id="filter-schedule" class="term-select"></select>
+            </label>
+            <label class="filter-field">
+              <span>GRADE</span>
+              <select id="filter-grade" class="term-select"></select>
+            </label>
+            <label class="filter-field">
+              <span>TEACHER</span>
+              <select id="filter-teacher" class="term-select"></select>
+            </label>
+            <label class="filter-field">
+              <span>DATA FIELD</span>
+              <select id="filter-data" class="term-select">
+                <option value="None">None</option>
+                <option value="computerSeat">Computer Seat</option>
+                <option value="password">Password (Hover/Click)</option>
+                <option value="studentLastName">Last Name</option>
+              </select>
+            </label>
           </div>
-          <div class="tracker-stats">
-            <span id="tracker-percent" class="tracker-big">100%</span>
-            <span id="tracker-units" class="tracker-units">SELECT CLASS FOR UNITS</span>
+
+          <div class="roster-table-wrap" id="roster-table-wrap">
+            <table class="roster-table" id="roster-table">
+              <thead>
+                <tr>
+                  <th id="roster-col-name">STUDENT</th>
+                  <th id="roster-col-data" class="hidden">DATA</th>
+                </tr>
+              </thead>
+              <tbody id="roster-tbody">
+                <tr>
+                  <td colspan="2" class="dim">Loading class roster...</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </section>
 
-        <!-- Lower Grid: Student Roster + IF/THEN Audio Controls -->
-        <div class="stage-grid">
-          <!-- Roster & Password Lookup -->
-          <section class="panel roster-panel" aria-label="Class Roster">
+        <!-- Right Column: Compact Reward Tracker + IF/THEN Audio Sequencer -->
+        <div class="right-column">
+          <!-- Behavior / Meteors / Bonus Bucks Tracker -->
+          <section class="panel tracker-panel" aria-label="Behavior Tracker">
             <div class="panel-header">
-              <span>CLASS ROSTER</span>
-              <span id="roster-count" class="dim">0 STUDENTS</span>
+              <span>REWARD TRACKER</span>
+              <button type="button" id="tracker-reset-btn" class="term-btn sm">[100%]</button>
             </div>
-
-            <div class="roster-filters">
-              <label class="filter-field">
-                <span>SCHEDULE</span>
-                <select id="filter-schedule" class="term-select"></select>
-              </label>
-              <label class="filter-field">
-                <span>GRADE</span>
-                <select id="filter-grade" class="term-select"></select>
-              </label>
-              <label class="filter-field">
-                <span>TEACHER</span>
-                <select id="filter-teacher" class="term-select"></select>
-              </label>
-              <label class="filter-field">
-                <span>DATA FIELD</span>
-                <select id="filter-data" class="term-select">
-                  <option value="None">None</option>
-                  <option value="computerSeat">Computer Seat</option>
-                  <option value="password">Password (Hover/Click)</option>
-                  <option value="studentLastName">Last Name</option>
-                </select>
-              </label>
+            <div class="tracker-body">
+              <button type="button" id="tracker-dec-btn" class="term-btn" title="Decrease">[-]</button>
+              <div class="tracker-bar-wrap">
+                <div class="tracker-bar-fill" id="tracker-bar-fill" style="width: 100%"></div>
+              </div>
+              <button type="button" id="tracker-inc-btn" class="term-btn" title="Increase">[+]</button>
             </div>
-
-            <div class="roster-table-wrap">
-              <table class="roster-table" id="roster-table">
-                <thead>
-                  <tr>
-                    <th id="roster-col-name">STUDENT</th>
-                    <th id="roster-col-data" class="hidden">DATA</th>
-                  </tr>
-                </thead>
-                <tbody id="roster-tbody">
-                  <tr>
-                    <td colspan="2" class="dim">Loading class roster...</td>
-                  </tr>
-                </tbody>
-              </table>
+            <div class="tracker-stats">
+              <span id="tracker-percent" class="tracker-big">100%</span>
+              <span id="tracker-units" class="tracker-units">SELECT CLASS FOR UNITS</span>
             </div>
           </section>
 
