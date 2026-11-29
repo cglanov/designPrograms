@@ -54,7 +54,7 @@ function populateSelect(selectEl, items, formatLabel = (v) => v) {
   });
 }
 
-export async function initRoster({ showError }) {
+export async function initRoster({ setStatus, showError }) {
   const scheduleSel = document.getElementById("filter-schedule");
   const gradeSel = document.getElementById("filter-grade");
   const teacherSel = document.getElementById("filter-teacher");
@@ -114,7 +114,25 @@ export async function initRoster({ showError }) {
 
       const nameTd = document.createElement("td");
       const lastInit = student.studentLastName ? `${student.studentLastName[0]}.` : "";
-      nameTd.textContent = `${student.studentPreferredName || student.studentName} ${lastInit}`.trim();
+      const displayName = `${student.studentPreferredName || student.studentName} ${lastInit}`.trim();
+
+      const nameBtn = document.createElement("button");
+      nameBtn.type = "button";
+      nameBtn.className = "student-pdf-btn";
+      nameBtn.title = `Download tracker PDF for ${displayName}`;
+      nameBtn.innerHTML = `<span>${displayName}</span><span class="pdf-tag">[PDF]</span>`;
+
+      nameBtn.addEventListener("click", async () => {
+        try {
+          setStatus(`GENERATING PDF FOR ${displayName.toUpperCase()}...`);
+          const filename = await generateStudentTrackerPdf(student);
+          setStatus(`DOWNLOADED ${filename}`);
+        } catch (err) {
+          showError(`PDF generation failed: ${err.message}`);
+        }
+      });
+
+      nameTd.appendChild(nameBtn);
       tr.appendChild(nameTd);
 
       if (showData) {
@@ -231,6 +249,13 @@ export async function initRoster({ showError }) {
 
     state.allStudents = students;
     state.scheduleMap = scheduleMap;
+
+    if (students.length === 0) {
+      showError(
+        `Connected to "${CONFIG.rosterTabName}", but 0 rows had both Column A (First Name) and Column D (Teacher).`
+      );
+    }
+
     updateTeacherOptions();
     renderTable();
     emit("rosterLoaded");
