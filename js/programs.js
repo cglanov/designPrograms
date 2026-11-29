@@ -18,39 +18,8 @@ function parseSheetRows(rows) {
   return programs;
 }
 
-function createProgramButton(item, index) {
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "program-btn";
-  btn.title = `Open ${item.label} (${item.url})`;
-
-  const leftWrap = document.createElement("span");
-  leftWrap.className = "btn-left";
-
-  const indexTag = document.createElement("span");
-  indexTag.className = "btn-index";
-  indexTag.textContent = `[${String(index + 1).padStart(2, "0")}]`;
-
-  const labelText = document.createElement("span");
-  labelText.className = "btn-label";
-  labelText.textContent = item.label;
-
-  const execTag = document.createElement("span");
-  execTag.className = "btn-exec";
-  execTag.textContent = "[↗]";
-
-  leftWrap.append(indexTag, labelText);
-  btn.append(leftWrap, execTag);
-
-  btn.addEventListener("click", () => {
-    window.open(item.url, "_blank", "noopener,noreferrer");
-  });
-
-  return btn;
-}
-
 export async function initPrograms({ setStatus, showError }) {
-  const listEl = document.getElementById("program-list");
+  const selectEl = document.getElementById("program-select");
 
   try {
     const response = await fetch(CONFIG.programGvizUrl);
@@ -67,12 +36,30 @@ export async function initPrograms({ setStatus, showError }) {
     }
 
     const programs = parseSheetRows(payload.table?.rows || []);
-    const fragment = document.createDocumentFragment();
-    programs.forEach((item, idx) => fragment.appendChild(createProgramButton(item, idx)));
-    listEl.replaceChildren(fragment);
+    selectEl.replaceChildren();
+
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = `PROGRAMS (${programs.length}) ▾`;
+    selectEl.appendChild(placeholder);
+
+    programs.forEach((item, idx) => {
+      const opt = document.createElement("option");
+      opt.value = item.url;
+      opt.textContent = `[${String(idx + 1).padStart(2, "0")}] ${item.label}`;
+      selectEl.appendChild(opt);
+    });
+
+    selectEl.addEventListener("change", () => {
+      const url = selectEl.value;
+      if (!url) return;
+      window.open(url, "_blank", "noopener,noreferrer");
+      selectEl.selectedIndex = 0;
+    });
 
     setStatus(`READY. ${programs.length} PROGRAM(S) LOADED.`);
   } catch (err) {
+    selectEl.innerHTML = `<option value="">PROGRAMS UNAVAILABLE</option>`;
     showError(err.message);
   }
 }
