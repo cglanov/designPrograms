@@ -1,258 +1,38 @@
-import { CONFIG } from "./config.js";
-import { state, emit, on, getTargetStudents } from "./state.js";
-import { generateStudentTrackerPdf } from "./pdfTracker.js";
+import { initPrograms } from "./programs.js";
+import { initClockTimer } from "./clockTimer.js";
+import { initTracker } from "./tracker.js";
+import { initRoster } from "./roster.js";
+import { initAudio } from "./audio.js";
+import { initWhiteboard } from "./whiteboard.js";
+import { preloadTrackerPdf } from "./pdfTracker.js";
 
-// Lightweight RFC-4180 CSV parser (handles quoted commas safely)
-function parseCsv(text) {
-  const rows = [];
-  let row = [];
-  let field = "";
-  let inQuotes = false;
+const statusLine = document.getElementById("status-line");
+const errorBox = document.getElementById("error-box");
 
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    const next = text[i + 1];
-
-    if (inQuotes) {
-      if (ch === '"' && next === '"') {
-        field += '"';
-        i++;
-      } else if (ch === '"') {
-        inQuotes = false;
-      } else {
-        field += ch;
-      }
-    } else if (ch === '"') {
-      inQuotes = true;
-    } else if (ch === ",") {
-      row.push(field.trim());
-      field = "";
-    } else if (ch === "\n" || ch === "\r") {
-      if (ch === "\r" && next === "\n") i++;
-      row.push(field.trim());
-      if (row.some((cell) => cell !== "")) rows.push(row);
-      row = [];
-      field = "";
-    } else {
-      field += ch;
-    }
-  }
-  if (field.length > 0 || row.length > 0) {
-    row.push(field.trim());
-    rows.push(row);
-  }
-  return rows;
+function setStatus(message) {
+  statusLine.textContent = `> ${message}`;
+  const cursor = document.createElement("span");
+  cursor.className = "cursor";
+  statusLine.appendChild(cursor);
 }
 
-function populateSelect(selectEl, items, formatLabel = (v) => v) {
-  selectEl.replaceChildren();
-  items.forEach((val) => {
-    const opt = document.createElement("option");
-    opt.value = val;
-    opt.textContent = formatLabel(val);
-    selectEl.appendChild(opt);
-  });
+function showError(message) {
+  setStatus("SYSTEM WARNING.");
+  errorBox.style.display = "block";
+  errorBox.textContent = `[ERR] ${message}`;
 }
 
-export async function initRoster({ setStatus, showError }) {
-  const scheduleSel = document.getElementById("filter-schedule");
-  const gradeSel = document.getElementById("filter-grade");
-  const teacherSel = document.getElementById("filter-teacher");
-  const dataSel = document.getElementById("filter-data");
-  const colNameEl = document.getElementById("roster-col-name");
-  const colDataEl = document.getElementById("roster-col-data");
-  const tbodyEl = document.getElementById("roster-tbody");
-  const countEl = document.getElementById("roster-count");
+async function boot() {
+  initClockTimer();
+  initTracker();
+  initAudio();
+  initWhiteboard();
 
-  populateSelect(scheduleSel, CONFIG.schedules, (s) => (s === "All" ? "All" : `DAY ${s}`));
-  populateSelect(gradeSel, CONFIG.grades);
-
-  function updateTeacherOptions() {
-    const validTeachers = new Set();
-    for (const s of state.allStudents) {
-      const matchSchedule =
-        state.selectedSchedule === "All" ||
-        s.schedule === state.selectedSchedule ||
-        s.halfSchedule === state.selectedSchedule;
-      const matchGrade =
-        state.selectedGrade === "All" || s.gradeLevel === state.selectedGrade;
-      if (matchSchedule && matchGrade) validTeachers.add(s.teacherName);
-    }
-
-    const sorted = ["None", ...Array.from(validTeachers).sort()];
-    populateSelect(teacherSel, sorted, (t) => (t === "None" ? "Auto / Select Teacher" : t));
-    state.selectedTeacher = "None";
-    teacherSel.value = "None";
-  }
-
-  function renderTable() {
-    const { header, students } = getTargetStudents();
-    colNameEl.textContent = header;
-    countEl.textContent = `${students.length} STUDENT${students.length === 1 ? "" : "S"}`;
-
-    const showData = state.selectedDataField !== "None";
-    colDataEl.classList.toggle("hidden", !showData);
-    if (showData) {
-      colDataEl.textContent = dataSel.options[dataSel.selectedIndex].text.toUpperCase();
-    }
-
-    tbodyEl.replaceChildren();
-    if (students.length === 0) {
-      const tr = document.createElement("tr");
-      const td = document.createElement("td");
-      td.colSpan = showData ? 2 : 1;
-      td.className = "dim";
-      td.textContent = "No students match the current schedule/teacher.";
-      tr.appendChild(td);
-      tbodyEl.appendChild(tr);
-      return;
-    }
-
-    const fragment = document.createDocumentFragment();
-    for (const student of students) {
-      const tr = document.createElement("tr");
-
-      const nameTd = document.createElement("td");
-      const lastInit = student.studentLastName ? `${student.studentLastName[0]}.` : "";
-      const displayName = `${student.studentPreferredName || student.studentName} ${lastInit}`.trim();
-
-      const nameBtn = document.createElement("button");
-      nameBtn.type = "button";
-      nameBtn.className = "student-pdf-btn";
-      nameBtn.title = `Download tracker PDF for ${displayName}`;
-      nameBtn.innerHTML = `<span>${displayName}</span><span class="pdf-tag">[PDF]</span>`;
-
-      nameBtn.addEventListener("click", async () => {
-        try {
-          setStatus(`GENERATING PDF FOR ${displayName.toUpperCase()}...`);
-          const filename = await generateStudentTrackerPdf(student);
-          setStatus(`DOWNLOADED ${filename}`);
-        } catch (err) {
-          showError(`PDF generation failed: ${err.message}`);
-        }
-      });
-
-      nameTd.appendChild(nameBtn);
-      tr.appendChild(nameTd);
-
-      if (showData) {
-        const dataTd = document.createElement("td");
-        const val = student[state.selectedDataField] || "--";
-
-        if (state.selectedDataField === "password" && val !== "--") {
-          dataTd.className = "pwd-cell";
-          dataTd.textContent = "••••••";
-          dataTd.title = "Hover or click to reveal password";
-
-          let lockedOpen = false;
-          dataTd.addEventListener("mouseenter", () => {
-            dataTd.textContent = val;
-            dataTd.classList.add("revealed");
-          });
-          dataTd.addEventListener("mouseleave", () => {
-            if (!lockedOpen) {
-              dataTd.textContent = "••••••";
-              dataTd.classList.remove("revealed");
-            }
-          });
-          dataTd.addEventListener("click", () => {
-            lockedOpen = !lockedOpen;
-            dataTd.textContent = lockedOpen ? val : "••••••";
-            dataTd.classList.toggle("revealed", lockedOpen);
-          });
-        } else {
-          dataTd.textContent = val;
-        }
-        tr.appendChild(dataTd);
-      }
-
-      fragment.appendChild(tr);
-    }
-    tbodyEl.appendChild(fragment);
-  }
-
-  scheduleSel.addEventListener("change", () => {
-    state.selectedSchedule = scheduleSel.value;
-    updateTeacherOptions();
-    renderTable();
-    emit("filterChanged");
-  });
-
-  gradeSel.addEventListener("change", () => {
-    state.selectedGrade = gradeSel.value;
-    updateTeacherOptions();
-    renderTable();
-    emit("filterChanged");
-  });
-
-  teacherSel.addEventListener("change", () => {
-    state.selectedTeacher = teacherSel.value;
-    renderTable();
-    emit("filterChanged");
-  });
-
-  dataSel.addEventListener("change", () => {
-    state.selectedDataField = dataSel.value;
-    renderTable();
-  });
-
-  on("periodChanged", renderTable);
-
-  try {
-    const res = await fetch(CONFIG.classesCsvUrl);
-    if (!res.ok) throw new Error(`HTTP ${res.status} fetching class roster CSV.`);
-    const csvText = await res.text();
-    const rows = parseCsv(csvText);
-
-    const students = [];
-    const scheduleMap = {};
-
-    for (const r of rows) {
-      const studentName = r[0] || "";
-      const teacherName = r[3] || "";
-      if (!studentName || !teacherName) continue;
-      if (studentName.toLowerCase() === "studentname") continue;
-
-      const entry = {
-        studentName,
-        studentLastName: r[1] || "",
-        studentPreferredName: r[2] || studentName,
-        teacherName,
-        gradeLevel: r[4] || "",
-        schedule: r[5] || "",
-        period: r[6] || "",
-        computerSeat: r[7] || "",
-        password: r[8] || "",
-        classUnitsRaw: r[9] || "",
-        halfSchedule: r[11] || "",
-        halfPeriod: r[12] || ""
-      };
-      students.push(entry);
-
-      if (entry.schedule && entry.period) {
-        if (!scheduleMap[entry.schedule]) scheduleMap[entry.schedule] = {};
-        scheduleMap[entry.schedule][entry.period] = entry.teacherName;
-      }
-
-      if (entry.halfSchedule && entry.halfPeriod) {
-        if (!scheduleMap[entry.halfSchedule]) scheduleMap[entry.halfSchedule] = {};
-        const existing = scheduleMap[entry.halfSchedule][entry.halfPeriod];
-        if (existing) {
-          if (!existing.includes(entry.teacherName)) {
-            scheduleMap[entry.halfSchedule][entry.halfPeriod] = `${existing} or ${entry.teacherName}`;
-          }
-        } else {
-          scheduleMap[entry.halfSchedule][entry.halfPeriod] = entry.teacherName;
-        }
-      }
-    }
-
-    state.allStudents = students;
-    state.scheduleMap = scheduleMap;
-    updateTeacherOptions();
-    renderTable();
-    emit("rosterLoaded");
-  } catch (err) {
-    showError(`Roster load error: ${err.message}`);
-  }
+  await Promise.all([
+    initPrograms({ setStatus, showError }),
+    initRoster({ setStatus, showError }),
+    preloadTrackerPdf()
+  ]);
 }
+
+boot();
