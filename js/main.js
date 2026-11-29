@@ -5,6 +5,7 @@ import { initRoster } from "./roster.js";
 import { initAudio } from "./audio.js";
 import { initWhiteboard } from "./whiteboard.js";
 import { preloadTrackerPdf } from "./pdfTracker.js";
+import { initLayout } from "./layout.js";
 
 const statusLine = document.getElementById("status-line");
 const errorBox = document.getElementById("error-box");
@@ -23,6 +24,7 @@ function showError(message) {
 }
 
 async function boot() {
+  initLayout({ setStatus });
   initClockTimer();
   initTracker();
   initAudio();
