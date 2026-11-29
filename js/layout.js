@@ -1,22 +1,24 @@
-const STORAGE_KEY = "designDashboard.layout.v1";
+const STORAGE_KEY = "designDashboard.layout.v2";
 const GAP_PX = 4;
 const SNAP_PX = 4;
 
 const DEFAULT_LAYOUT = {
-  roster:     { x: 0.00, y: 0.00,  w: 0.41, h: 1.00 },
-  programs:   { x: 0.42, y: 0.00,  w: 0.24, h: 0.11 },
-  bell:       { x: 0.67, y: 0.00,  w: 0.13, h: 0.11 },
-  whiteboard: { x: 0.81, y: 0.00,  w: 0.19, h: 0.11 },
-  clock:      { x: 0.42, y: 0.125, w: 0.23, h: 0.265 },
-  tracker:    { x: 0.66, y: 0.125, w: 0.34, h: 0.265 },
-  ifthen:     { x: 0.42, y: 0.405, w: 0.58, h: 0.595 }
+  roster:     { x: 0.00, y: 0.00,  w: 0.39, h: 1.00 },
+  programs:   { x: 0.40, y: 0.00,  w: 0.19, h: 0.11 },
+  bell:       { x: 0.60, y: 0.00,  w: 0.10, h: 0.11 },
+  whiteboard: { x: 0.71, y: 0.00,  w: 0.14, h: 0.11 },
+  theme:      { x: 0.86, y: 0.00,  w: 0.14, h: 0.11 },
+  clock:      { x: 0.40, y: 0.125, w: 0.24, h: 0.265 },
+  tracker:    { x: 0.65, y: 0.125, w: 0.35, h: 0.265 },
+  ifthen:     { x: 0.40, y: 0.405, w: 0.60, h: 0.595 }
 };
 
 const WIDGET_LIMITS = {
   roster:     { minW: 210, minH: 180 },
-  programs:   { minW: 125, minH: 52 },
-  bell:       { minW: 80,  minH: 52 },
-  whiteboard: { minW: 105, minH: 52 },
+  programs:   { minW: 115, minH: 52 },
+  bell:       { minW: 72,  minH: 52 },
+  whiteboard: { minW: 95,  minH: 52 },
+  theme:      { minW: 96,  minH: 52 },
   clock:      { minW: 165, minH: 88 },
   tracker:    { minW: 225, minH: 120 },
   ifthen:     { minW: 195, minH: 145 }
@@ -122,11 +124,18 @@ function applyDynamicWidgetScale(id, el, w, h) {
     el.style.setProperty("--prog-font", `${font.toFixed(1)}px`);
     el.style.setProperty("--prog-pad", `${pad.toFixed(1)}px`);
   } else if (id === "bell") {
-    const font = clamp(Math.min(h * 0.42, w * 0.2), 12, 46);
+    const font = clamp(Math.min(h * 0.42, w * 0.2), 11, 46);
     el.style.setProperty("--btn-font", `${font.toFixed(1)}px`);
   } else if (id === "whiteboard") {
-    const font = clamp(Math.min(h * 0.42, w * 0.115), 11, 40);
+    const font = clamp(Math.min(h * 0.42, w * 0.115), 10, 40);
     el.style.setProperty("--btn-font", `${font.toFixed(1)}px`);
+  } else if (id === "theme") {
+    const isTall = h > w * 1.15;
+    el.classList.toggle("is-tall", isTall);
+    const font = isTall
+      ? clamp(Math.min(h * 0.22, w * 0.24), 10, 34)
+      : clamp(Math.min(h * 0.38, w * 0.12), 10, 34);
+    el.style.setProperty("--theme-btn-font", `${font.toFixed(1)}px`);
   } else if (id === "clock") {
     const isWide = w > h * 1.95 && h < 140;
     el.classList.toggle("is-wide", isWide);
@@ -265,14 +274,12 @@ export function initLayout({ setStatus } = {}) {
         validY = rawY;
         ghostEl.classList.add("hidden");
       } else {
-        // Show blocked footprint at cursor target so user sees why it won't drop there
         ghostEl.style.left = `${rawX}px`;
         ghostEl.style.top = `${rawY}px`;
         ghostEl.style.width = `${startRect.w}px`;
         ghostEl.style.height = `${startRect.h}px`;
         ghostEl.classList.remove("hidden");
 
-        // Allow sliding along a free axis if one axis is unobstructed
         const slideX = { x: rawX, y: validY, w: startRect.w, h: startRect.h };
         const slideY = { x: validX, y: rawY, w: startRect.w, h: startRect.h };
         if (!overlapsAny(id, slideX, pixelMap)) {
@@ -354,7 +361,6 @@ export function initLayout({ setStatus } = {}) {
       if (!overlapsAny(id, full, pixelMap)) {
         pixelMap[id] = full;
       } else {
-        // Test independent horizontal and vertical expansion so resizing glides along neighbors
         const horizOnly = { x: full.x, y: current.y, w: full.w, h: current.h };
         if (!overlapsAny(id, horizOnly, pixelMap)) {
           pixelMap[id] = horizOnly;
