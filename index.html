@@ -12,12 +12,43 @@
   <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="styles.css" />
-  <script src="app.js" defer></script>
+  <script type="module" src="js/main.js"></script>
 </head>
 <body>
   <main class="terminal-frame">
+    <!-- Top Banner + Corner Clock & Timer HUD -->
     <header class="banner">
-      <h1>DESIGN DASHBOARD</h1>
+      <div class="banner-left">
+        <h1>DESIGN DASHBOARD</h1>
+        <div class="quick-actions">
+          <button type="button" id="bell-btn" class="term-btn" title="Play Notification Bell">
+            [BELL]
+          </button>
+          <button type="button" id="board-open-btn" class="term-btn" title="Open Whiteboard">
+            [WHITEBOARD]
+          </button>
+        </div>
+      </div>
+
+      <div class="corner-hud" id="corner-hud">
+        <div class="clock-block">
+          <div class="clock-time" id="hud-clock">--:-- --</div>
+          <div class="clock-meta" id="hud-period">NO ACTIVE PERIOD</div>
+          <div class="clock-meta dim" id="hud-remaining">--</div>
+        </div>
+
+        <div class="timer-block">
+          <div class="timer-readout" id="hud-timer">00:00</div>
+          <div class="timer-controls">
+            <label class="grace-label" title="Seconds before auto-deduction starts">
+              GRACE:
+              <input type="number" id="timer-grace" min="0" max="600" value="10" />s
+            </label>
+            <button type="button" id="timer-toggle-btn" class="term-btn sm">[START]</button>
+            <button type="button" id="timer-reset-btn" class="term-btn sm">[RST]</button>
+          </div>
+        </div>
+      </div>
     </header>
 
     <div class="status-line" id="status-line">
@@ -27,12 +58,133 @@
     <div class="error-box" id="error-box"></div>
 
     <div class="dashboard-workspace">
+      <!-- Left Sidebar: Programs from Google Sheet -->
       <aside class="sidebar">
+        <div class="panel-header">PROGRAMS</div>
         <section class="program-list" id="program-list" aria-label="Design Programs"></section>
       </aside>
-      <!-- Ready for future dashboard panels/views -->
-      <section class="main-stage" id="main-stage"></section>
+
+      <!-- Main Stage: Modular Classroom Panels -->
+      <section class="main-stage" id="main-stage">
+        <!-- Behavior / Meteors / Bonus Bucks Tracker -->
+        <section class="panel tracker-panel" aria-label="Behavior Tracker">
+          <div class="panel-header">
+            <span>REWARD TRACKER</span>
+            <button type="button" id="tracker-reset-btn" class="term-btn sm">[100%]</button>
+          </div>
+          <div class="tracker-body">
+            <button type="button" id="tracker-dec-btn" class="term-btn" title="Decrease">[-]</button>
+            <div class="tracker-bar-wrap">
+              <div class="tracker-bar-fill" id="tracker-bar-fill" style="width: 100%"></div>
+            </div>
+            <button type="button" id="tracker-inc-btn" class="term-btn" title="Increase">[+]</button>
+          </div>
+          <div class="tracker-stats">
+            <span id="tracker-percent" class="tracker-big">100%</span>
+            <span id="tracker-units" class="tracker-units">SELECT CLASS FOR UNITS</span>
+          </div>
+        </section>
+
+        <!-- Lower Grid: Student Roster + IF/THEN Audio Controls -->
+        <div class="stage-grid">
+          <!-- Roster & Password Lookup -->
+          <section class="panel roster-panel" aria-label="Class Roster">
+            <div class="panel-header">
+              <span>CLASS ROSTER</span>
+              <span id="roster-count" class="dim">0 STUDENTS</span>
+            </div>
+
+            <div class="roster-filters">
+              <label class="filter-field">
+                <span>SCHEDULE</span>
+                <select id="filter-schedule" class="term-select"></select>
+              </label>
+              <label class="filter-field">
+                <span>GRADE</span>
+                <select id="filter-grade" class="term-select"></select>
+              </label>
+              <label class="filter-field">
+                <span>TEACHER</span>
+                <select id="filter-teacher" class="term-select"></select>
+              </label>
+              <label class="filter-field">
+                <span>DATA FIELD</span>
+                <select id="filter-data" class="term-select">
+                  <option value="None">None</option>
+                  <option value="computerSeat">Computer Seat</option>
+                  <option value="password">Password (Hover/Click)</option>
+                  <option value="studentLastName">Last Name</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="roster-table-wrap">
+              <table class="roster-table" id="roster-table">
+                <thead>
+                  <tr>
+                    <th id="roster-col-name">STUDENT</th>
+                    <th id="roster-col-data" class="hidden">DATA</th>
+                  </tr>
+                </thead>
+                <tbody id="roster-tbody">
+                  <tr>
+                    <td colspan="2" class="dim">Loading class roster...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- IF / THEN Audio Sequencer -->
+          <section class="panel ifthen-panel" aria-label="If Then Audio Prompts">
+            <div class="panel-header">
+              <span>IF / THEN SEQUENCER</span>
+              <button type="button" id="ifthen-stop-btn" class="term-btn sm danger">[STOP]</button>
+            </div>
+            <div class="ifthen-status dim" id="ifthen-status">IDLE // READY</div>
+            <div class="ifthen-list" id="ifthen-list"></div>
+          </section>
+        </div>
+      </section>
     </div>
   </main>
+
+  <!-- Fullscreen Whiteboard Overlay -->
+  <div class="whiteboard-overlay hidden" id="whiteboard-overlay" aria-hidden="true">
+    <div class="wb-toolbar">
+      <div class="wb-group">
+        <button type="button" class="term-btn sm active" data-wb-tool="draw">[DRAW]</button>
+        <button type="button" class="term-btn sm" data-wb-tool="erase">[ERASE]</button>
+        <button type="button" class="term-btn sm" data-wb-tool="fill">[FILL]</button>
+      </div>
+
+      <div class="wb-group">
+        <label class="wb-slider-label">
+          R <input type="range" id="wb-r" min="0" max="255" value="74" />
+        </label>
+        <label class="wb-slider-label">
+          G <input type="range" id="wb-g" min="0" max="255" value="222" />
+        </label>
+        <label class="wb-slider-label">
+          B <input type="range" id="wb-b" min="0" max="255" value="128" />
+        </label>
+        <span class="wb-swatch" id="wb-swatch" title="Current Pen Color"></span>
+      </div>
+
+      <div class="wb-group">
+        <label class="wb-slider-label">
+          SIZE <input type="range" id="wb-weight" min="1" max="50" value="6" />
+          <span id="wb-weight-val">6</span>
+        </label>
+      </div>
+
+      <div class="wb-group">
+        <button type="button" id="wb-theme-btn" class="term-btn sm">[BG: DARK]</button>
+        <button type="button" id="wb-clear-btn" class="term-btn sm">[CLEAR]</button>
+        <button type="button" id="wb-exit-btn" class="term-btn sm danger">[EXIT]</button>
+      </div>
+    </div>
+    <canvas id="wb-canvas"></canvas>
+  </div>
 </body>
 </html>
