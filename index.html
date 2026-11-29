@@ -6,10 +6,10 @@
   <title>TERMINAL</title>
   <link rel="icon" type="image/png" href="favicon.png" />
 
-  <!-- Retro CRT Monospace Fonts -->
+  <!-- Retro CRT Monospace & Late-90s Web Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="styles.css" />
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js" defer></script>
@@ -17,11 +17,8 @@
 </head>
 <body>
   <main class="terminal-frame">
-    <!-- Top System Status Strip -->
+    <!-- Top Utility Strip -->
     <div class="top-utility-bar">
-      <div class="status-line" id="status-line">
-        &gt; INITIALIZING REMOTE DATA STREAM...<span class="cursor"></span>
-      </div>
       <button type="button" id="reset-layout-btn" class="term-btn xs" title="Restore Default Panel Arrangement">
         [RESET LAYOUT]
       </button>
@@ -120,7 +117,22 @@
         </div>
       </section>
 
-      <!-- 5. Current Time / Current Class / Remaining Time Element -->
+      <!-- 5. Aesthetic Toggle Element (1985 / 1997) -->
+      <section class="panel dash-widget control-widget theme-widget" data-widget-id="theme" aria-label="Program Design Aesthetic">
+        <div class="mini-drag-bar widget-drag-handle" title="Drag to move">
+          <span class="grip-dots">⋮⋮</span> ERA
+        </div>
+        <div class="control-widget-body theme-toggle-group">
+          <button type="button" id="theme-1985-btn" class="term-btn fill-btn active" data-theme-choice="1985" title="1985 Green Phosphor Terminal">
+            1985
+          </button>
+          <button type="button" id="theme-1997-btn" class="term-btn fill-btn" data-theme-choice="1997" title="1997 Retro Web Portal">
+            1997
+          </button>
+        </div>
+      </section>
+
+      <!-- 6. Current Time / Current Class / Remaining Time Element -->
       <section class="panel dash-widget clock-widget" data-widget-id="clock" aria-label="Clock and Current Period">
         <div class="panel-header widget-drag-handle" title="Drag to move">
           <span><span class="grip-dots">⋮⋮</span> CLOCK // PERIOD</span>
@@ -134,7 +146,7 @@
         </div>
       </section>
 
-      <!-- 6. Merged Timer / Reward Tracker Element -->
+      <!-- 7. Merged Timer / Reward Tracker Element -->
       <section class="panel dash-widget tracker-panel" data-widget-id="tracker" aria-label="Timer and Reward Tracker">
         <div class="panel-header widget-drag-handle" title="Drag to move">
           <span><span class="grip-dots">⋮⋮</span> TIMER // REWARD TRACKER</span>
@@ -171,7 +183,7 @@
         </div>
       </section>
 
-      <!-- 7. IF / THEN Sequencer Element -->
+      <!-- 8. IF / THEN Sequencer Element -->
       <section class="panel dash-widget ifthen-panel" data-widget-id="ifthen" aria-label="If Then Audio Prompts">
         <div class="panel-header widget-drag-handle" title="Drag to move">
           <span><span class="grip-dots">⋮⋮</span> IF / THEN SEQUENCER</span>
