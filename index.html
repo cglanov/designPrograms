@@ -17,9 +17,57 @@
 </head>
 <body>
   <main class="terminal-frame">
-    <!-- Top Banner + Programs Dropdown + Corner Clock & Timer HUD -->
-    <header class="banner">
-      <div class="banner-left">
+    <!-- Left Column: Full-Window-Height Single-Column Class Roster -->
+    <section class="panel roster-panel" aria-label="Class Roster">
+      <div class="panel-header">
+        <span>CLASS ROSTER</span>
+        <span id="roster-count" class="dim">0 STUDENTS</span>
+      </div>
+
+      <div class="roster-filters">
+        <label class="filter-field">
+          <span>SCHEDULE</span>
+          <select id="filter-schedule" class="term-select"></select>
+        </label>
+        <label class="filter-field">
+          <span>GRADE</span>
+          <select id="filter-grade" class="term-select"></select>
+        </label>
+        <label class="filter-field">
+          <span>TEACHER</span>
+          <select id="filter-teacher" class="term-select"></select>
+        </label>
+        <label class="filter-field">
+          <span>DATA FIELD</span>
+          <select id="filter-data" class="term-select">
+            <option value="None">None</option>
+            <option value="computerSeat">Computer Seat</option>
+            <option value="password">Password (Hover/Click)</option>
+            <option value="studentLastName">Last Name</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="roster-table-wrap" id="roster-table-wrap">
+        <table class="roster-table" id="roster-table">
+          <thead>
+            <tr>
+              <th id="roster-col-name">STUDENT</th>
+              <th id="roster-col-data" class="hidden">DATA</th>
+            </tr>
+          </thead>
+          <tbody id="roster-tbody">
+            <tr>
+              <td colspan="2" class="dim">Loading class roster...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Right Column: Controls, Clock/Timer HUD, Reward Tracker & IF/THEN Sequencer -->
+    <div class="right-workspace">
+      <header class="banner">
         <div class="quick-actions">
           <select id="program-select" class="term-select program-select" aria-label="Launch Design Program">
             <option value="">LOADING PROGRAMS...</option>
@@ -31,116 +79,63 @@
             [WHITEBOARD]
           </button>
         </div>
-      </div>
 
-      <div class="corner-hud" id="corner-hud">
-        <div class="clock-block">
-          <div class="clock-time" id="hud-clock">--:-- --</div>
-          <div class="clock-meta" id="hud-period">NO ACTIVE PERIOD</div>
-          <div class="clock-meta dim" id="hud-remaining">--</div>
-        </div>
+        <div class="corner-hud" id="corner-hud">
+          <div class="clock-block">
+            <div class="clock-time" id="hud-clock">--:-- --</div>
+            <div class="clock-meta" id="hud-period">NO ACTIVE PERIOD</div>
+            <div class="clock-meta dim" id="hud-remaining">--</div>
+          </div>
 
-        <div class="timer-block">
-          <div class="timer-readout" id="hud-timer">00:00</div>
-          <div class="timer-controls">
-            <label class="grace-label" title="Seconds before auto-deduction starts">
-              GRACE:
-              <input type="number" id="timer-grace" min="0" max="600" value="10" />s
-            </label>
-            <button type="button" id="timer-toggle-btn" class="term-btn sm">[START]</button>
-            <button type="button" id="timer-reset-btn" class="term-btn sm">[RST]</button>
+          <div class="timer-block">
+            <div class="timer-readout" id="hud-timer">00:00</div>
+            <div class="timer-controls">
+              <label class="grace-label" title="Seconds before auto-deduction starts">
+                GRACE:
+                <input type="number" id="timer-grace" min="0" max="600" value="10" />s
+              </label>
+              <button type="button" id="timer-toggle-btn" class="term-btn sm">[START]</button>
+              <button type="button" id="timer-reset-btn" class="term-btn sm">[RST]</button>
+            </div>
           </div>
         </div>
+      </header>
+
+      <div class="status-line" id="status-line">
+        &gt; INITIALIZING REMOTE DATA STREAM...<span class="cursor"></span>
       </div>
-    </header>
 
-    <div class="status-line" id="status-line">
-      &gt; INITIALIZING REMOTE DATA STREAM...<span class="cursor"></span>
-    </div>
+      <div class="error-box" id="error-box"></div>
 
-    <div class="error-box" id="error-box"></div>
-
-    <div class="dashboard-workspace">
       <section class="main-stage" id="main-stage">
-        <!-- Left Column: Full-Height Class Roster -->
-        <section class="panel roster-panel" aria-label="Class Roster">
+        <!-- Behavior / Meteors / Bonus Bucks Tracker -->
+        <section class="panel tracker-panel" aria-label="Behavior Tracker">
           <div class="panel-header">
-            <span>CLASS ROSTER</span>
-            <span id="roster-count" class="dim">0 STUDENTS</span>
+            <span>REWARD TRACKER</span>
+            <button type="button" id="tracker-reset-btn" class="term-btn sm">[100%]</button>
           </div>
-
-          <div class="roster-filters">
-            <label class="filter-field">
-              <span>SCHEDULE</span>
-              <select id="filter-schedule" class="term-select"></select>
-            </label>
-            <label class="filter-field">
-              <span>GRADE</span>
-              <select id="filter-grade" class="term-select"></select>
-            </label>
-            <label class="filter-field">
-              <span>TEACHER</span>
-              <select id="filter-teacher" class="term-select"></select>
-            </label>
-            <label class="filter-field">
-              <span>DATA FIELD</span>
-              <select id="filter-data" class="term-select">
-                <option value="None">None</option>
-                <option value="computerSeat">Computer Seat</option>
-                <option value="password">Password (Hover/Click)</option>
-                <option value="studentLastName">Last Name</option>
-              </select>
-            </label>
+          <div class="tracker-body">
+            <button type="button" id="tracker-dec-btn" class="term-btn" title="Decrease">[-]</button>
+            <div class="tracker-bar-wrap">
+              <div class="tracker-bar-fill" id="tracker-bar-fill" style="width: 100%"></div>
+            </div>
+            <button type="button" id="tracker-inc-btn" class="term-btn" title="Increase">[+]</button>
           </div>
-
-          <div class="roster-table-wrap" id="roster-table-wrap">
-            <table class="roster-table" id="roster-table">
-              <thead>
-                <tr>
-                  <th id="roster-col-name">STUDENT</th>
-                  <th id="roster-col-data" class="hidden">DATA</th>
-                </tr>
-              </thead>
-              <tbody id="roster-tbody">
-                <tr>
-                  <td colspan="2" class="dim">Loading class roster...</td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="tracker-stats">
+            <span id="tracker-percent" class="tracker-big">100%</span>
+            <span id="tracker-units" class="tracker-units">SELECT CLASS FOR UNITS</span>
           </div>
         </section>
 
-        <!-- Right Column: Compact Reward Tracker + IF/THEN Audio Sequencer -->
-        <div class="right-column">
-          <!-- Behavior / Meteors / Bonus Bucks Tracker -->
-          <section class="panel tracker-panel" aria-label="Behavior Tracker">
-            <div class="panel-header">
-              <span>REWARD TRACKER</span>
-              <button type="button" id="tracker-reset-btn" class="term-btn sm">[100%]</button>
-            </div>
-            <div class="tracker-body">
-              <button type="button" id="tracker-dec-btn" class="term-btn" title="Decrease">[-]</button>
-              <div class="tracker-bar-wrap">
-                <div class="tracker-bar-fill" id="tracker-bar-fill" style="width: 100%"></div>
-              </div>
-              <button type="button" id="tracker-inc-btn" class="term-btn" title="Increase">[+]</button>
-            </div>
-            <div class="tracker-stats">
-              <span id="tracker-percent" class="tracker-big">100%</span>
-              <span id="tracker-units" class="tracker-units">SELECT CLASS FOR UNITS</span>
-            </div>
-          </section>
-
-          <!-- IF / THEN Audio Sequencer -->
-          <section class="panel ifthen-panel" aria-label="If Then Audio Prompts">
-            <div class="panel-header">
-              <span>IF / THEN SEQUENCER</span>
-              <button type="button" id="ifthen-stop-btn" class="term-btn sm danger">[STOP]</button>
-            </div>
-            <div class="ifthen-status dim" id="ifthen-status">IDLE // READY</div>
-            <div class="ifthen-list" id="ifthen-list"></div>
-          </section>
-        </div>
+        <!-- IF / THEN Audio Sequencer -->
+        <section class="panel ifthen-panel" aria-label="If Then Audio Prompts">
+          <div class="panel-header">
+            <span>IF / THEN SEQUENCER</span>
+            <button type="button" id="ifthen-stop-btn" class="term-btn sm danger">[STOP]</button>
+          </div>
+          <div class="ifthen-status dim" id="ifthen-status">IDLE // READY</div>
+          <div class="ifthen-list" id="ifthen-list"></div>
+        </section>
       </section>
     </div>
   </main>
