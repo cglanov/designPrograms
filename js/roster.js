@@ -59,9 +59,7 @@ export async function initRoster({ setStatus, showError }) {
   const gradeSel = document.getElementById("filter-grade");
   const teacherSel = document.getElementById("filter-teacher");
   const dataSel = document.getElementById("filter-data");
-  const colNameEl = document.getElementById("roster-col-name");
-  const colDataEl = document.getElementById("roster-col-data");
-  const tbodyEl = document.getElementById("roster-tbody");
+  const tableWrapEl = document.getElementById("roster-table-wrap");
   const countEl = document.getElementById("roster-count");
 
   populateSelect(scheduleSel, CONFIG.schedules, (s) => (s === "All" ? "All" : `DAY ${s}`));
@@ -85,91 +83,162 @@ export async function initRoster({ setStatus, showError }) {
     teacherSel.value = "None";
   }
 
+  function buildStudentRow(student, showData) {
+    const tr = document.createElement("tr");
+
+    const nameTd = document.createElement("td");
+    const lastInit = student.studentLastName ? `${student.studentLastName[0]}.` : "";
+    const displayName = `${student.studentPreferredName || student.studentName} ${lastInit}`.trim();
+
+    const nameBtn = document.createElement("button");
+    nameBtn.type = "button";
+    nameBtn.className = "student-pdf-btn";
+    nameBtn.title = `Download tracker PDF for ${displayName}`;
+    nameBtn.innerHTML = `<span>${displayName}</span><span class="pdf-tag">[PDF]</span>`;
+
+    nameBtn.addEventListener("click", async () => {
+      try {
+        setStatus(`GENERATING PDF FOR ${displayName.toUpperCase()}...`);
+        const filename = await generateStudentTrackerPdf(student);
+        setStatus(`DOWNLOADED ${filename}`);
+      } catch (err) {
+        showError(`PDF generation failed: ${err.message}`);
+      }
+    });
+
+    nameTd.appendChild(nameBtn);
+    tr.appendChild(nameTd);
+
+    if (showData) {
+      const dataTd = document.createElement("td");
+      const val = student[state.selectedDataField] || "--";
+
+      if (state.selectedDataField === "password" && val !== "--") {
+        dataTd.className = "pwd-cell";
+        dataTd.textContent = "••••••";
+        dataTd.title = "Hover or click to reveal password";
+
+        let lockedOpen = false;
+        dataTd.addEventListener("mouseenter", () => {
+          dataTd.textContent = val;
+          dataTd.classList.add("revealed");
+        });
+        dataTd.addEventListener("mouseleave", () => {
+          if (!lockedOpen) {
+            dataTd.textContent = "••••••";
+            dataTd.classList.remove("revealed");
+          }
+        });
+        dataTd.addEventListener("click", () => {
+          lockedOpen = !lockedOpen;
+          dataTd.textContent = lockedOpen ? val : "••••••";
+          dataTd.classList.toggle("revealed", lockedOpen);
+        });
+      } else {
+        dataTd.textContent = val;
+      }
+      tr.appendChild(dataTd);
+    }
+
+    return tr;
+  }
+
+  function createRosterTable(headerText, dataHeaderText, showData, chunk) {
+    const table = document.createElement("table");
+    table.className = "roster-table";
+
+    const thead = document.createElement("thead");
+    const headTr = document.createElement("tr");
+
+    const thName = document.createElement("th");
+    thName.textContent = headerText;
+    headTr.appendChild(thName);
+
+    if (showData) {
+      const thData = document.createElement("th");
+      thData.textContent = dataHeaderText;
+      headTr.appendChild(thData);
+    }
+
+    thead.appendChild(headTr);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+    for (const student of chunk) {
+      tbody.appendChild(buildStudentRow(student, showData));
+    }
+    table.appendChild(tbody);
+
+    return table;
+  }
+
   function renderTable() {
     const { header, students } = getTargetStudents();
-    colNameEl.textContent = header;
     countEl.textContent = `${students.length} STUDENT${students.length === 1 ? "" : "S"}`;
 
     const showData = state.selectedDataField !== "None";
-    colDataEl.classList.toggle("hidden", !showData);
-    if (showData) {
-      colDataEl.textContent = dataSel.options[dataSel.selectedIndex].text.toUpperCase();
-    }
+    const dataHeaderText = showData
+      ? dataSel.options[dataSel.selectedIndex].text.toUpperCase()
+      : "";
 
-    tbodyEl.replaceChildren();
+    tableWrapEl.replaceChildren();
+
     if (students.length === 0) {
-      const tr = document.createElement("tr");
-      const td = document.createElement("td");
-      td.colSpan = showData ? 2 : 1;
-      td.className = "dim";
-      td.textContent = "No students match the current schedule/teacher.";
-      tr.appendChild(td);
-      tbodyEl.appendChild(tr);
+      const table = document.createElement("table");
+      table.className = "roster-table";
+      table.innerHTML = `
+        <thead>
+          <tr><th>${header}</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="dim">No students match the current schedule/teacher.</td></tr>
+        </tbody>
+      `;
+      tableWrapEl.appendChild(table);
       return;
     }
 
-    const fragment = document.createDocumentFragment();
-    for (const student of students) {
-      const tr = document.createElement("tr");
+    // Calculate how many rows fit vertically without scrolling; split into
+    // side-by-side columns automatically if the class is taller than the box.
+    const availableHeight = tableWrapEl.clientHeight || 520;
+    const headerAllowance = 28;
+    const baseRowHeight = 25;
+    const maxSingleColRows = Math.max(1, Math.floor((availableHeight - headerAllowance) / baseRowHeight));
 
-      const nameTd = document.createElement("td");
-      const lastInit = student.studentLastName ? `${student.studentLastName[0]}.` : "";
-      const displayName = `${student.studentPreferredName || student.studentName} ${lastInit}`.trim();
-
-      const nameBtn = document.createElement("button");
-      nameBtn.type = "button";
-      nameBtn.className = "student-pdf-btn";
-      nameBtn.title = `Download tracker PDF for ${displayName}`;
-      nameBtn.innerHTML = `<span>${displayName}</span><span class="pdf-tag">[PDF]</span>`;
-
-      nameBtn.addEventListener("click", async () => {
-        try {
-          setStatus(`GENERATING PDF FOR ${displayName.toUpperCase()}...`);
-          const filename = await generateStudentTrackerPdf(student);
-          setStatus(`DOWNLOADED ${filename}`);
-        } catch (err) {
-          showError(`PDF generation failed: ${err.message}`);
-        }
-      });
-
-      nameTd.appendChild(nameBtn);
-      tr.appendChild(nameTd);
-
-      if (showData) {
-        const dataTd = document.createElement("td");
-        const val = student[state.selectedDataField] || "--";
-
-        if (state.selectedDataField === "password" && val !== "--") {
-          dataTd.className = "pwd-cell";
-          dataTd.textContent = "••••••";
-          dataTd.title = "Hover or click to reveal password";
-
-          let lockedOpen = false;
-          dataTd.addEventListener("mouseenter", () => {
-            dataTd.textContent = val;
-            dataTd.classList.add("revealed");
-          });
-          dataTd.addEventListener("mouseleave", () => {
-            if (!lockedOpen) {
-              dataTd.textContent = "••••••";
-              dataTd.classList.remove("revealed");
-            }
-          });
-          dataTd.addEventListener("click", () => {
-            lockedOpen = !lockedOpen;
-            dataTd.textContent = lockedOpen ? val : "••••••";
-            dataTd.classList.toggle("revealed", lockedOpen);
-          });
-        } else {
-          dataTd.textContent = val;
-        }
-        tr.appendChild(dataTd);
-      }
-
-      fragment.appendChild(tr);
+    let numCols = 1;
+    if (students.length > maxSingleColRows) {
+      numCols = Math.min(3, Math.ceil(students.length / maxSingleColRows));
     }
-    tbodyEl.appendChild(fragment);
+
+    const rowsPerCol = Math.ceil(students.length / numCols);
+    const targetRowHeight = Math.floor((availableHeight - headerAllowance) / rowsPerCol);
+
+    if (targetRowHeight < baseRowHeight) {
+      const py = Math.max(1, Math.floor((targetRowHeight - 15) / 2));
+      const fontPx = Math.max(11, Math.min(13.5, targetRowHeight - 7));
+      tableWrapEl.style.setProperty("--roster-row-py", `${py}px`);
+      tableWrapEl.style.setProperty("--roster-font-size", `${fontPx}px`);
+    } else {
+      tableWrapEl.style.removeProperty("--roster-row-py");
+      tableWrapEl.style.removeProperty("--roster-font-size");
+    }
+
+    const fragment = document.createDocumentFragment();
+    for (let c = 0; c < numCols; c++) {
+      const start = c * rowsPerCol;
+      const chunk = students.slice(start, start + rowsPerCol);
+      if (chunk.length === 0) continue;
+      const colHeader = c === 0 ? header : "STUDENT";
+      fragment.appendChild(createRosterTable(colHeader, dataHeaderText, showData, chunk));
+    }
+    tableWrapEl.appendChild(fragment);
   }
+
+  let resizeRaf = null;
+  window.addEventListener("resize", () => {
+    if (resizeRaf) cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(() => renderTable());
+  });
 
   scheduleSel.addEventListener("change", () => {
     state.selectedSchedule = scheduleSel.value;
