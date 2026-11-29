@@ -17,77 +17,133 @@
 </head>
 <body>
   <main class="terminal-frame">
-    <!-- Left Column: Full-Window-Height Single-Column Class Roster -->
-    <section class="panel roster-panel" aria-label="Class Roster">
-      <div class="panel-header">
-        <span>CLASS ROSTER</span>
-        <span id="roster-count" class="dim">0 STUDENTS</span>
+    <!-- Top System Status Strip -->
+    <div class="top-utility-bar">
+      <div class="status-line" id="status-line">
+        &gt; INITIALIZING REMOTE DATA STREAM...<span class="cursor"></span>
+      </div>
+      <button type="button" id="reset-layout-btn" class="term-btn xs" title="Restore Default Panel Arrangement">
+        [RESET LAYOUT]
+      </button>
+    </div>
+
+    <div class="error-box" id="error-box"></div>
+
+    <!-- Draggable & Resizable Non-Overlapping Workspace -->
+    <div class="dashboard-canvas" id="dashboard-canvas">
+      <!-- Ghost preview shown when dragging over an area without enough empty space -->
+      <div class="drag-ghost hidden" id="drag-ghost">
+        <span>INSUFFICIENT SPACE</span>
       </div>
 
-      <div class="roster-filters">
-        <label class="filter-field">
-          <span>SCHEDULE</span>
-          <select id="filter-schedule" class="term-select"></select>
-        </label>
-        <label class="filter-field">
-          <span>GRADE</span>
-          <select id="filter-grade" class="term-select"></select>
-        </label>
-        <label class="filter-field">
-          <span>TEACHER</span>
-          <select id="filter-teacher" class="term-select"></select>
-        </label>
-        <label class="filter-field">
-          <span>DATA FIELD</span>
-          <select id="filter-data" class="term-select">
-            <option value="None">None</option>
-            <option value="computerSeat">Computer Seat</option>
-            <option value="password">Password (Hover/Click)</option>
-            <option value="studentLastName">Last Name</option>
-          </select>
-        </label>
-      </div>
+      <!-- 1. Class Roster Element -->
+      <section class="panel dash-widget roster-panel" data-widget-id="roster" aria-label="Class Roster">
+        <div class="panel-header widget-drag-handle" title="Drag to move">
+          <span><span class="grip-dots">⋮⋮</span> CLASS ROSTER</span>
+          <span id="roster-count" class="dim">0 STUDENTS</span>
+        </div>
 
-      <div class="roster-table-wrap" id="roster-table-wrap">
-        <table class="roster-table" id="roster-table">
-          <thead>
-            <tr>
-              <th id="roster-col-name">STUDENT</th>
-              <th id="roster-col-data" class="hidden">DATA</th>
-            </tr>
-          </thead>
-          <tbody id="roster-tbody">
-            <tr>
-              <td colspan="2" class="dim">Loading class roster...</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+        <div class="roster-filters" id="roster-filters">
+          <label class="filter-field">
+            <span>SCHEDULE</span>
+            <select id="filter-schedule" class="term-select"></select>
+          </label>
+          <label class="filter-field">
+            <span>GRADE</span>
+            <select id="filter-grade" class="term-select"></select>
+          </label>
+          <label class="filter-field">
+            <span>TEACHER</span>
+            <select id="filter-teacher" class="term-select"></select>
+          </label>
+          <label class="filter-field">
+            <span>DATA FIELD</span>
+            <select id="filter-data" class="term-select">
+              <option value="None">None</option>
+              <option value="computerSeat">Computer Seat</option>
+              <option value="password">Password (Hover/Click)</option>
+              <option value="studentLastName">Last Name</option>
+            </select>
+          </label>
+        </div>
 
-    <!-- Right Column: Controls, Clock/Timer HUD, Reward Tracker & IF/THEN Sequencer -->
-    <div class="right-workspace">
-      <header class="banner">
-        <div class="quick-actions">
+        <div class="roster-table-wrap" id="roster-table-wrap">
+          <table class="roster-table" id="roster-table">
+            <thead>
+              <tr>
+                <th id="roster-col-name">STUDENT</th>
+                <th id="roster-col-data" class="hidden">DATA</th>
+              </tr>
+            </thead>
+            <tbody id="roster-tbody">
+              <tr>
+                <td colspan="2" class="dim">Loading class roster...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 2. Programs Menu Element -->
+      <section class="panel dash-widget control-widget programs-widget" data-widget-id="programs" aria-label="Programs Menu">
+        <div class="mini-drag-bar widget-drag-handle" title="Drag to move">
+          <span class="grip-dots">⋮⋮</span> PROGRAMS
+        </div>
+        <div class="control-widget-body">
           <select id="program-select" class="term-select program-select" aria-label="Launch Design Program">
             <option value="">LOADING PROGRAMS...</option>
           </select>
-          <button type="button" id="bell-btn" class="term-btn" title="Play Notification Bell">
+        </div>
+      </section>
+
+      <!-- 3. Bell Button Element -->
+      <section class="panel dash-widget control-widget bell-widget" data-widget-id="bell" aria-label="Notification Bell">
+        <div class="mini-drag-bar widget-drag-handle" title="Drag to move">
+          <span class="grip-dots">⋮⋮</span> BELL
+        </div>
+        <div class="control-widget-body">
+          <button type="button" id="bell-btn" class="term-btn fill-btn" title="Play Notification Bell">
             [BELL]
           </button>
-          <button type="button" id="board-open-btn" class="term-btn" title="Open Whiteboard">
+        </div>
+      </section>
+
+      <!-- 4. Whiteboard Button Element -->
+      <section class="panel dash-widget control-widget whiteboard-widget" data-widget-id="whiteboard" aria-label="Whiteboard">
+        <div class="mini-drag-bar widget-drag-handle" title="Drag to move">
+          <span class="grip-dots">⋮⋮</span> BOARD
+        </div>
+        <div class="control-widget-body">
+          <button type="button" id="board-open-btn" class="term-btn fill-btn" title="Open Whiteboard">
             [WHITEBOARD]
           </button>
         </div>
+      </section>
 
-        <div class="corner-hud" id="corner-hud">
-          <div class="clock-block">
-            <div class="clock-time" id="hud-clock">--:-- --</div>
+      <!-- 5. Current Time / Current Class / Remaining Time Element -->
+      <section class="panel dash-widget clock-widget" data-widget-id="clock" aria-label="Clock and Current Period">
+        <div class="panel-header widget-drag-handle" title="Drag to move">
+          <span><span class="grip-dots">⋮⋮</span> CLOCK // PERIOD</span>
+        </div>
+        <div class="clock-widget-body" id="corner-hud">
+          <div class="clock-time" id="hud-clock">--:-- --</div>
+          <div class="clock-details">
             <div class="clock-meta" id="hud-period">NO ACTIVE PERIOD</div>
             <div class="clock-meta dim" id="hud-remaining">--</div>
           </div>
+        </div>
+      </section>
 
-          <div class="timer-block">
+      <!-- 6. Merged Timer / Reward Tracker Element -->
+      <section class="panel dash-widget tracker-panel" data-widget-id="tracker" aria-label="Timer and Reward Tracker">
+        <div class="panel-header widget-drag-handle" title="Drag to move">
+          <span><span class="grip-dots">⋮⋮</span> TIMER // REWARD TRACKER</span>
+          <button type="button" id="tracker-reset-btn" class="term-btn sm">[100%]</button>
+        </div>
+
+        <div class="merged-tracker-body">
+          <!-- Timer Section -->
+          <div class="merged-timer-row">
             <div class="timer-readout" id="hud-timer">00:00</div>
             <div class="timer-controls">
               <label class="grace-label" title="Seconds before auto-deduction starts">
@@ -98,22 +154,8 @@
               <button type="button" id="timer-reset-btn" class="term-btn sm">[RST]</button>
             </div>
           </div>
-        </div>
-      </header>
 
-      <div class="status-line" id="status-line">
-        &gt; INITIALIZING REMOTE DATA STREAM...<span class="cursor"></span>
-      </div>
-
-      <div class="error-box" id="error-box"></div>
-
-      <section class="main-stage" id="main-stage">
-        <!-- Behavior / Meteors / Bonus Bucks Tracker -->
-        <section class="panel tracker-panel" aria-label="Behavior Tracker">
-          <div class="panel-header">
-            <span>REWARD TRACKER</span>
-            <button type="button" id="tracker-reset-btn" class="term-btn sm">[100%]</button>
-          </div>
+          <!-- Reward Bar & Units Section -->
           <div class="tracker-body">
             <button type="button" id="tracker-dec-btn" class="term-btn" title="Decrease">[-]</button>
             <div class="tracker-bar-wrap">
@@ -121,21 +163,22 @@
             </div>
             <button type="button" id="tracker-inc-btn" class="term-btn" title="Increase">[+]</button>
           </div>
+
           <div class="tracker-stats">
             <span id="tracker-percent" class="tracker-big">100%</span>
             <span id="tracker-units" class="tracker-units">SELECT CLASS FOR UNITS</span>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <!-- IF / THEN Audio Sequencer -->
-        <section class="panel ifthen-panel" aria-label="If Then Audio Prompts">
-          <div class="panel-header">
-            <span>IF / THEN SEQUENCER</span>
-            <button type="button" id="ifthen-stop-btn" class="term-btn sm danger">[STOP]</button>
-          </div>
-          <div class="ifthen-status dim" id="ifthen-status">IDLE // READY</div>
-          <div class="ifthen-list" id="ifthen-list"></div>
-        </section>
+      <!-- 7. IF / THEN Sequencer Element -->
+      <section class="panel dash-widget ifthen-panel" data-widget-id="ifthen" aria-label="If Then Audio Prompts">
+        <div class="panel-header widget-drag-handle" title="Drag to move">
+          <span><span class="grip-dots">⋮⋮</span> IF / THEN SEQUENCER</span>
+          <button type="button" id="ifthen-stop-btn" class="term-btn sm danger">[STOP]</button>
+        </div>
+        <div class="ifthen-status dim" id="ifthen-status">IDLE // READY</div>
+        <div class="ifthen-list" id="ifthen-list"></div>
       </section>
     </div>
   </main>
