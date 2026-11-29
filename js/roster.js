@@ -77,25 +77,23 @@ export async function initRoster({ setStatus, showError }) {
       return;
     }
 
-    const availableHeight = tableWrapEl.clientHeight;
+    const availableHeight = tableWrapEl.getBoundingClientRect().height;
     if (!availableHeight) return;
 
     const theadEl = tableWrapEl.querySelector("thead");
-    const headerHeight = theadEl ? theadEl.offsetHeight : 24;
-    const bodySpace = Math.max(40, availableHeight - headerHeight - 2);
+    const headerHeight = theadEl ? theadEl.getBoundingClientRect().height : 22;
+    const bodySpace = Math.max(36, availableHeight - headerHeight - 2);
     const slotHeight = bodySpace / currentStudentCount;
 
-    // Default comfortable size when plenty of vertical space is available
-    if (slotHeight >= 26) {
+    if (slotHeight >= 25) {
       tableWrapEl.style.setProperty("--roster-row-py", "4px");
       tableWrapEl.style.setProperty("--roster-font-size", "14px");
       return;
     }
 
-    // Dynamically shrink vertical padding and text size so every row fits on screen
-    const py = Math.max(0, Math.floor((slotHeight - 1) * 0.14));
-    const availableTextHeight = Math.max(8, slotHeight - 1 - py * 2);
-    const fontPx = Math.max(8, Math.min(14, Number((availableTextHeight / 1.14).toFixed(1))));
+    const py = Math.max(0, Math.floor((slotHeight - 1) * 0.13));
+    const availableTextHeight = Math.max(7, slotHeight - 1 - py * 2);
+    const fontPx = Math.max(7.5, Math.min(14, Number((availableTextHeight / 1.12).toFixed(1))));
 
     tableWrapEl.style.setProperty("--roster-row-py", `${py}px`);
     tableWrapEl.style.setProperty("--roster-font-size", `${fontPx}px`);
