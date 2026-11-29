@@ -5,7 +5,7 @@ export const CONFIG = {
     return `https://docs.google.com/spreadsheets/d/${this.programSheetId}/gviz/tq?tqx=out:json`;
   },
 
-  // Class roster & units Google Sheet ('masterList' tab)
+  // 2026 Database Google Sheet ('masterList' tab)
   rosterSheetId: "1_D06bA-n2N5HMlgQ7N0D_kzaRzy434jnvfm4u2Dkl7E",
   rosterTabName: "masterList",
   get classesCsvUrl() {
