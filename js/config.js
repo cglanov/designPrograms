@@ -32,7 +32,7 @@ export const CONFIG = {
   },
 
   // Change to "./audio/" if you move mp3 files into a subfolder
-  audioBasePath: "./",
+  audioBasePath: "./sounds/",
   bellFile: "not5.mp3",
   ifClipCount: 29, // if0.mp3 .. if28.mp3
   ifLabels: ["lineup", "center", "seat", "rug", "get_iPad", "return_iPad"],
