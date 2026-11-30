@@ -14,7 +14,8 @@ const DEFAULT_LAYOUT = {
   theme:      { x: 0.77, y: 0.00,  w: 0.23, h: 0.11 },
   clock:      { x: 0.39, y: 0.125, w: 0.25, h: 0.265 },
   tracker:    { x: 0.65, y: 0.125, w: 0.35, h: 0.265 },
-  ifthen:     { x: 0.39, y: 0.405, w: 0.61, h: 0.595 }
+  ifthen:     { x: 0.39, y: 0.405, w: 0.61, h: 0.345 },
+  notes:      { x: 0.39, y: 0.755, w: 0.61, h: 0.245 }
 };
 
 const WIDGET_LIMITS = {
@@ -25,7 +26,8 @@ const WIDGET_LIMITS = {
   theme:      { minW: 155, minH: 52 },
   clock:      { minW: 165, minH: 88 },
   tracker:    { minW: 225, minH: 120 },
-  ifthen:     { minW: 195, minH: 145 }
+  ifthen:     { minW: 195, minH: 145 },
+  notes:      { minW: 180, minH: 90 }
 };
 
 const WIDGET_IDS = Object.keys(DEFAULT_LAYOUT);
@@ -195,6 +197,9 @@ function applyDynamicWidgetScale(id, el, w, h) {
     const statusFont = clamp(Math.min(h * 0.055, w * 0.034), 10, 16);
     el.style.setProperty("--if-font", `${font.toFixed(1)}px`);
     el.style.setProperty("--if-status-font", `${statusFont.toFixed(1)}px`);
+  } else if (id === "notes") {
+    const font = clamp(Math.min(h * 0.18, w * 0.045), 11, 20);
+    el.style.setProperty("--notes-font", `${font.toFixed(1)}px`);
   } else if (id === "roster") {
     el.classList.toggle("narrow-filters", w < 365);
   }
