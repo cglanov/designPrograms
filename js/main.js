@@ -1,71 +1,102 @@
-import { initPrograms } from "./programs.js";
-import { initClockTimer } from "./clockTimer.js";
-import { initTracker } from "./tracker.js";
+import { CONFIG } from "./config.js";
+import { state, on, emit } from "./state.js";
+import { initLayout } from "./layout.js";
 import { initRoster } from "./roster.js";
+import { initPrograms } from "./programs.js";
 import { initAudio } from "./audio.js";
 import { initWhiteboard } from "./whiteboard.js";
-import { preloadTrackerPdf } from "./pdfTracker.js";
-import { initLayout } from "./layout.js";
+import { initClockTimer } from "./clockTimer.js";
+import { initTracker } from "./tracker.js";
+import { initNotes } from "./notes.js";
 
-const errorBox = document.getElementById("error-box");
-
-function setStatus() {
-  // Status banner omitted from top bar
+/**
+ * Display global application errors in the top error box.
+ * @param {string} msg 
+ */
+function showError(msg) {
+  const errBox = document.getElementById("error-box");
+  if (errBox) {
+    errBox.textContent = `[SYSTEM ERROR] ${msg}`;
+    errBox.style.display = "block";
+  }
+  console.error("[Dashboard Error]", msg);
 }
 
-function showError(message) {
-  errorBox.style.display = "block";
-  errorBox.textContent = `[ERR] ${message}`;
-}
+/**
+ * Updates the document body theme class and active button states.
+ * @param {string} era - "1985", "1997", or "MODERN"
+ * @param {Object} layoutController 
+ */
+function applyEraTheme(era, layoutController) {
+  const body = document.body;
+  
+  // Remove existing era classes
+  body.classList.remove("theme-1985", "theme-1997", "theme-modern");
 
-function initAestheticToggle(layoutController) {
-  const buttons = [
-    document.getElementById("theme-1985-btn"),
-    document.getElementById("theme-1997-btn"),
-    document.getElementById("theme-modern-btn")
-  ].filter(Boolean);
-
-  if (buttons.length === 0) return;
-
-  function applyAesthetic(era, persist = true) {
-    const normalizedEra =
-      era === "1997" || era === "MODERN" ? era : "1985";
-
-    document.body.classList.toggle("theme-1997", normalizedEra === "1997");
-    document.body.classList.toggle("theme-modern", normalizedEra === "MODERN");
-
-    buttons.forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.themeChoice === normalizedEra);
-    });
-
-    if (persist && layoutController) {
-      layoutController.setEra(normalizedEra);
-    }
+  // Apply target era class
+  if (era === "1997") {
+    body.classList.add("theme-1997");
+  } else if (era === "MODERN") {
+    body.classList.add("theme-modern");
+  } else {
+    body.classList.add("theme-1985");
   }
 
-  const initialEra = layoutController ? layoutController.getEra() : "1985";
-  applyAesthetic(initialEra, false);
+  // Update button active state highlights
+  const buttons = document.querySelectorAll("[data-theme-choice]");
+  buttons.forEach((btn) => {
+    const choice = btn.dataset.themeChoice;
+    btn.classList.toggle("active", choice === era);
+  });
 
+  // Save selection in workspace state
+  if (layoutController?.setEra) {
+    layoutController.setEra(era);
+  }
+}
+
+/**
+ * Binds theme toggle button listeners across all three eras.
+ * @param {Object} layoutController 
+ */
+function setupThemeToggle(layoutController) {
+  const buttons = document.querySelectorAll("[data-theme-choice]");
   buttons.forEach((btn) => {
     btn.addEventListener("click", () => {
-      applyAesthetic(btn.dataset.themeChoice, true);
+      const era = btn.dataset.themeChoice;
+      applyEraTheme(era, layoutController);
     });
   });
+
+  // Apply initial loaded era theme
+  const currentEra = layoutController?.getEra?.() || "1985";
+  applyEraTheme(currentEra, layoutController);
 }
 
-async function boot() {
-  const layoutController = initLayout({ setStatus });
-  initAestheticToggle(layoutController);
-  initClockTimer();
-  initTracker();
-  initAudio();
-  initWhiteboard();
+/**
+ * Central Boot & Initialization Sequence
+ */
+document.addEventListener("DOMContentLoaded", async () => {
+  try {
+    // 1. Initialize Canvas Workspace & Drag/Resize Layout Engine
+    const layoutController = initLayout({ setStatus: (msg) => console.log(msg) });
 
-  await Promise.all([
-    initPrograms({ setStatus, showError }),
-    initRoster({ setStatus, showError }),
-    preloadTrackerPdf()
-  ]);
-}
+    // 2. Setup Aesthetic Era Switcher (1985 Phosphor / 1997 Web / 2020s Modern)
+    setupThemeToggle(layoutController);
 
-boot();
+    // 3. Boot Dashboard Components & Widgets
+    await initRoster();
+    initPrograms();
+    initAudio();
+    initWhiteboard();
+    initClockTimer();
+    initTracker();
+    
+    // 4. Boot Class Notes Widget
+    initNotes();
+
+    console.log("Dashboard system initialized successfully.");
+  } catch (err) {
+    showError(err.message || "An unexpected error occurred during startup.");
+  }
+});
