@@ -7,11 +7,10 @@ import { initWhiteboard } from "./whiteboard.js";
 import { preloadTrackerPdf } from "./pdfTracker.js";
 import { initLayout } from "./layout.js";
 
-const AESTHETIC_STORAGE_KEY = "designDashboard.aesthetic.v1";
 const errorBox = document.getElementById("error-box");
 
 function setStatus() {
-  // Status banner intentionally omitted from top bar
+  // Status banner omitted from top bar
 }
 
 function showError(message) {
@@ -19,39 +18,44 @@ function showError(message) {
   errorBox.textContent = `[ERR] ${message}`;
 }
 
-function initAestheticToggle() {
-  const btn1985 = document.getElementById("theme-1985-btn");
-  const btn1997 = document.getElementById("theme-1997-btn");
-  if (!btn1985 || !btn1997) return;
+function initAestheticToggle(layoutController) {
+  const buttons = [
+    document.getElementById("theme-1985-btn"),
+    document.getElementById("theme-1997-btn"),
+    document.getElementById("theme-modern-btn")
+  ].filter(Boolean);
 
-  function applyAesthetic(era) {
-    const is1997 = era === "1997";
-    document.body.classList.toggle("theme-1997", is1997);
-    btn1985.classList.toggle("active", !is1997);
-    btn1997.classList.toggle("active", is1997);
-    try {
-      localStorage.setItem(AESTHETIC_STORAGE_KEY, is1997 ? "1997" : "1985");
-    } catch {
-      // Ignore storage errors in restricted contexts
+  if (buttons.length === 0) return;
+
+  function applyAesthetic(era, persist = true) {
+    const normalizedEra =
+      era === "1997" || era === "MODERN" ? era : "1985";
+
+    document.body.classList.toggle("theme-1997", normalizedEra === "1997");
+    document.body.classList.toggle("theme-modern", normalizedEra === "MODERN");
+
+    buttons.forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.themeChoice === normalizedEra);
+    });
+
+    if (persist && layoutController) {
+      layoutController.setEra(normalizedEra);
     }
   }
 
-  let savedEra = "1985";
-  try {
-    const raw = localStorage.getItem(AESTHETIC_STORAGE_KEY);
-    if (raw === "1997") savedEra = "1997";
-  } catch {
-    savedEra = "1985";
-  }
-  applyAesthetic(savedEra);
+  const initialEra = layoutController ? layoutController.getEra() : "1985";
+  applyAesthetic(initialEra, false);
 
-  btn1985.addEventListener("click", () => applyAesthetic("1985"));
-  btn1997.addEventListener("click", () => applyAesthetic("1997"));
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      applyAesthetic(btn.dataset.themeChoice, true);
+    });
+  });
 }
 
 async function boot() {
-  initAestheticToggle();
-  initLayout({ setStatus });
+  const layoutController = initLayout({ setStatus });
+  initAestheticToggle(layoutController);
   initClockTimer();
   initTracker();
   initAudio();
