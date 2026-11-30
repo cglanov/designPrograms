@@ -17,13 +17,6 @@
 </head>
 <body>
   <main class="terminal-frame">
-    <!-- Top Utility Strip -->
-    <div class="top-utility-bar">
-      <button type="button" id="reset-layout-btn" class="term-btn xs" title="Restore Default Panel Arrangement">
-        [RESET LAYOUT]
-      </button>
-    </div>
-
     <div class="error-box" id="error-box"></div>
 
     <!-- Draggable & Resizable Non-Overlapping Workspace -->
@@ -117,7 +110,7 @@
         </div>
       </section>
 
-      <!-- 5. Aesthetic Toggle Element (1985 / 1997 / MODERN) -->
+      <!-- 5. Aesthetic Toggle Element (1985 / 1997 / MODERN) & Reset Layout -->
       <section class="panel dash-widget control-widget theme-widget" data-widget-id="theme" aria-label="Program Design Aesthetic">
         <div class="mini-drag-bar widget-drag-handle" title="Drag to move">
           <span class="grip-dots">⋮⋮</span> ERA
@@ -132,6 +125,9 @@
           <button type="button" id="theme-modern-btn" class="term-btn fill-btn" data-theme-choice="MODERN" title="Sleek 2020s Modern Interface">
             MODERN
           </button>
+          <button type="button" id="reset-layout-btn" class="term-btn fill-btn" title="Restore Default Panel Arrangement">
+            [RESET LAYOUT]
+          </button>
         </div>
       </section>
 
@@ -141,10 +137,20 @@
           <span><span class="grip-dots">⋮⋮</span> CLOCK // PERIOD</span>
         </div>
         <div class="clock-widget-body" id="corner-hud">
-          <div class="clock-time" id="hud-clock">--:-- --</div>
-          <div class="clock-details">
-            <div class="clock-meta" id="hud-period">NO ACTIVE PERIOD</div>
-            <div class="clock-meta dim" id="hud-remaining">--</div>
+          <div class="clock-text-group">
+            <div class="clock-time" id="hud-clock">--:-- --</div>
+            <div class="clock-details">
+              <div class="clock-meta" id="hud-period">NO ACTIVE PERIOD</div>
+              <div class="clock-meta dim" id="hud-remaining">--</div>
+            </div>
+          </div>
+
+          <div class="clock-donut-wrap" id="clock-donut-wrap" aria-hidden="true">
+            <svg class="clock-donut" viewBox="0 0 100 100">
+              <circle class="donut-elapsed" cx="50" cy="50" r="40" />
+              <circle class="donut-remaining" id="clock-donut-remaining" cx="50" cy="50" r="40" />
+            </svg>
+            <span class="donut-label" id="clock-donut-pct">--%</span>
           </div>
         </div>
       </section>
