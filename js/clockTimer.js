@@ -67,7 +67,7 @@ export function initClockTimer() {
 
     const grace = Math.max(0, Number(graceInput.value) || 0);
     timerEl.classList.toggle("deducting", timerRunning && elapsedSeconds > grace);
-    toggleBtn.textContent = timerRunning ? "[PAUSE]" : "[START]";
+    toggleBtn.textContent = timerRunning ? "PAUSE" : "START";
   }
 
   function tickTimer() {
