@@ -54,6 +54,17 @@ function populateSelect(selectEl, items, formatLabel = (v) => v) {
   });
 }
 
+function compareStudentsByFirstName(a, b) {
+  const firstA = (a.studentPreferredName || a.studentName || "").trim();
+  const firstB = (b.studentPreferredName || b.studentName || "").trim();
+  const cmpFirst = firstA.localeCompare(firstB, undefined, { sensitivity: "base" });
+  if (cmpFirst !== 0) return cmpFirst;
+
+  const lastA = (a.studentLastName || "").trim();
+  const lastB = (b.studentLastName || "").trim();
+  return lastA.localeCompare(lastB, undefined, { sensitivity: "base" });
+}
+
 export async function initRoster({ setStatus, showError }) {
   const scheduleSel = document.getElementById("filter-schedule");
   const gradeSel = document.getElementById("filter-grade");
@@ -85,15 +96,9 @@ export async function initRoster({ setStatus, showError }) {
     const bodySpace = Math.max(36, availableHeight - headerHeight - 2);
     const slotHeight = bodySpace / currentStudentCount;
 
-    if (slotHeight >= 25) {
-      tableWrapEl.style.setProperty("--roster-row-py", "4px");
-      tableWrapEl.style.setProperty("--roster-font-size", "14px");
-      return;
-    }
-
-    const py = Math.max(0, Math.floor((slotHeight - 1) * 0.13));
+    const py = Math.max(0, Math.floor((slotHeight - 1) * 0.14));
     const availableTextHeight = Math.max(7, slotHeight - 1 - py * 2);
-    const fontPx = Math.max(7.5, Math.min(14, Number((availableTextHeight / 1.12).toFixed(1))));
+    const fontPx = Math.max(7.5, Number((availableTextHeight * 0.78).toFixed(1)));
 
     tableWrapEl.style.setProperty("--roster-row-py", `${py}px`);
     tableWrapEl.style.setProperty("--roster-font-size", `${fontPx}px`);
@@ -118,7 +123,8 @@ export async function initRoster({ setStatus, showError }) {
   }
 
   function renderTable() {
-    const { header, students } = getTargetStudents();
+    const { header, students: rawStudents } = getTargetStudents();
+    const students = [...rawStudents].sort(compareStudentsByFirstName);
     currentStudentCount = students.length;
     colNameEl.textContent = header;
     countEl.textContent = `${students.length} STUDENT${students.length === 1 ? "" : "S"}`;
@@ -154,7 +160,7 @@ export async function initRoster({ setStatus, showError }) {
       nameBtn.type = "button";
       nameBtn.className = "student-pdf-btn";
       nameBtn.title = `Download tracker PDF for ${displayName}`;
-      nameBtn.innerHTML = `<span>${displayName}</span><span class="pdf-tag">[PDF]</span>`;
+      nameBtn.innerHTML = `<span>${displayName}</span><span class="pdf-tag">PDF</span>`;
 
       nameBtn.addEventListener("click", async () => {
         try {
