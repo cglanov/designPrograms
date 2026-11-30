@@ -135,7 +135,7 @@ export function initWhiteboard() {
     const frontBtn = document.createElement("button");
     frontBtn.type = "button";
     frontBtn.className = "term-btn xs";
-    frontBtn.textContent = "[FRONT]";
+    frontBtn.textContent = "FRONT";
     frontBtn.title = "Bring to Front";
     frontBtn.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -147,7 +147,7 @@ export function initWhiteboard() {
       const editBtn = document.createElement("button");
       editBtn.type = "button";
       editBtn.className = "term-btn xs";
-      editBtn.textContent = "[EDIT]";
+      editBtn.textContent = "EDIT";
       editBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         enterTextEditing(item);
@@ -156,7 +156,7 @@ export function initWhiteboard() {
       const smallerBtn = document.createElement("button");
       smallerBtn.type = "button";
       smallerBtn.className = "term-btn xs";
-      smallerBtn.textContent = "[A-]";
+      smallerBtn.textContent = "A-";
       smallerBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         const next = Math.max(12, Number(item.dataset.fontSize || 20) - 4);
@@ -167,7 +167,7 @@ export function initWhiteboard() {
       const largerBtn = document.createElement("button");
       largerBtn.type = "button";
       largerBtn.className = "term-btn xs";
-      largerBtn.textContent = "[A+]";
+      largerBtn.textContent = "A+";
       largerBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         const next = Math.min(96, Number(item.dataset.fontSize || 20) + 4);
@@ -178,7 +178,7 @@ export function initWhiteboard() {
       const bgToggleBtn = document.createElement("button");
       bgToggleBtn.type = "button";
       bgToggleBtn.className = "term-btn xs";
-      bgToggleBtn.textContent = "[BOX]";
+      bgToggleBtn.textContent = "BOX";
       bgToggleBtn.title = "Toggle Text Box Background";
       bgToggleBtn.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -191,7 +191,7 @@ export function initWhiteboard() {
     const delBtn = document.createElement("button");
     delBtn.type = "button";
     delBtn.className = "term-btn xs danger";
-    delBtn.textContent = "[DEL]";
+    delBtn.textContent = "DEL";
     delBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       if (selectedItem === item) selectedItem = null;
@@ -734,7 +734,7 @@ export function initWhiteboard() {
 
   themeBtn.addEventListener("click", () => {
     darkBg = !darkBg;
-    themeBtn.textContent = darkBg ? "[BG: DARK]" : "[BG: LIGHT]";
+    themeBtn.textContent = darkBg ? "BG: DARK" : "BG: LIGHT";
     ctx.fillStyle = getBgHex();
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   });
