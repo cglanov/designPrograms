@@ -1,16 +1,20 @@
-const STORAGE_KEY = "designDashboard.layout.v2";
+const STORAGE_KEY = "designDashboard.workspaceState.v3";
+const LEGACY_LAYOUT_KEY = "designDashboard.layout.v2";
+const LEGACY_ERA_KEY = "designDashboard.aesthetic.v1";
+
 const GAP_PX = 4;
 const SNAP_PX = 4;
+const VALID_ERAS = new Set(["1985", "1997", "MODERN"]);
 
 const DEFAULT_LAYOUT = {
-  roster:     { x: 0.00, y: 0.00,  w: 0.39, h: 1.00 },
-  programs:   { x: 0.40, y: 0.00,  w: 0.19, h: 0.11 },
-  bell:       { x: 0.60, y: 0.00,  w: 0.10, h: 0.11 },
-  whiteboard: { x: 0.71, y: 0.00,  w: 0.14, h: 0.11 },
-  theme:      { x: 0.86, y: 0.00,  w: 0.14, h: 0.11 },
-  clock:      { x: 0.40, y: 0.125, w: 0.24, h: 0.265 },
+  roster:     { x: 0.00, y: 0.00,  w: 0.38, h: 1.00 },
+  programs:   { x: 0.39, y: 0.00,  w: 0.18, h: 0.11 },
+  bell:       { x: 0.58, y: 0.00,  w: 0.09, h: 0.11 },
+  whiteboard: { x: 0.68, y: 0.00,  w: 0.13, h: 0.11 },
+  theme:      { x: 0.82, y: 0.00,  w: 0.18, h: 0.11 },
+  clock:      { x: 0.39, y: 0.125, w: 0.25, h: 0.265 },
   tracker:    { x: 0.65, y: 0.125, w: 0.35, h: 0.265 },
-  ifthen:     { x: 0.40, y: 0.405, w: 0.60, h: 0.595 }
+  ifthen:     { x: 0.39, y: 0.405, w: 0.61, h: 0.595 }
 };
 
 const WIDGET_LIMITS = {
@@ -18,7 +22,7 @@ const WIDGET_LIMITS = {
   programs:   { minW: 115, minH: 52 },
   bell:       { minW: 72,  minH: 52 },
   whiteboard: { minW: 95,  minH: 52 },
-  theme:      { minW: 96,  minH: 52 },
+  theme:      { minW: 130, minH: 52 },
   clock:      { minW: 165, minH: 88 },
   tracker:    { minW: 225, minH: 120 },
   ifthen:     { minW: 195, minH: 145 }
@@ -55,63 +59,78 @@ function cloneDefaultLayout() {
   return copy;
 }
 
-function loadSavedLayout() {
+function validateLayoutObject(rawLayout) {
+  if (!rawLayout || typeof rawLayout !== "object") return null;
+
+  const loaded = {};
+  for (const id of WIDGET_IDS) {
+    const item = rawLayout[id];
+    if (
+      !item ||
+      typeof item.x !== "number" ||
+      typeof item.y !== "number" ||
+      typeof item.w !== "number" ||
+      typeof item.h !== "number" ||
+      !Number.isFinite(item.x) ||
+      !Number.isFinite(item.y) ||
+      !Number.isFinite(item.w) ||
+      !Number.isFinite(item.h) ||
+      item.w <= 0.03 ||
+      item.h <= 0.03 ||
+      item.x < -0.01 ||
+      item.y < -0.01 ||
+      item.x + item.w > 1.01 ||
+      item.y + item.h > 1.01
+    ) {
+      return null;
+    }
+    loaded[id] = {
+      x: clamp(item.x, 0, 1),
+      y: clamp(item.y, 0, 1),
+      w: clamp(item.w, 0.04, 1),
+      h: clamp(item.h, 0.04, 1)
+    };
+  }
+
+  for (let i = 0; i < WIDGET_IDS.length; i++) {
+    for (let j = i + 1; j < WIDGET_IDS.length; j++) {
+      if (rectsOverlap(loaded[WIDGET_IDS[i]], loaded[WIDGET_IDS[j]], 0.001)) {
+        return null;
+      }
+    }
+  }
+
+  return loaded;
+}
+
+function loadSavedWorkspaceState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return cloneDefaultLayout();
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object") return cloneDefaultLayout();
-
-    const loaded = {};
-    for (const id of WIDGET_IDS) {
-      const item = parsed[id];
-      if (
-        !item ||
-        typeof item.x !== "number" ||
-        typeof item.y !== "number" ||
-        typeof item.w !== "number" ||
-        typeof item.h !== "number" ||
-        !Number.isFinite(item.x) ||
-        !Number.isFinite(item.y) ||
-        !Number.isFinite(item.w) ||
-        !Number.isFinite(item.h) ||
-        item.w <= 0.03 ||
-        item.h <= 0.03 ||
-        item.x < -0.01 ||
-        item.y < -0.01 ||
-        item.x + item.w > 1.01 ||
-        item.y + item.h > 1.01
-      ) {
-        return cloneDefaultLayout();
-      }
-      loaded[id] = {
-        x: clamp(item.x, 0, 1),
-        y: clamp(item.y, 0, 1),
-        w: clamp(item.w, 0.04, 1),
-        h: clamp(item.h, 0.04, 1)
-      };
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      const era = VALID_ERAS.has(parsed?.era) ? parsed.era : "1985";
+      const layout = validateLayoutObject(parsed?.layout) || cloneDefaultLayout();
+      return { era, layout };
     }
 
-    // Verify zero overlap in normalized space
-    for (let i = 0; i < WIDGET_IDS.length; i++) {
-      for (let j = i + 1; j < WIDGET_IDS.length; j++) {
-        if (rectsOverlap(loaded[WIDGET_IDS[i]], loaded[WIDGET_IDS[j]], 0.001)) {
-          return cloneDefaultLayout();
-        }
-      }
-    }
+    // Migrate any earlier v2 layout / v1 aesthetic preferences
+    const legacyEraRaw = localStorage.getItem(LEGACY_ERA_KEY);
+    const era = VALID_ERAS.has(legacyEraRaw) ? legacyEraRaw : "1985";
+    const legacyLayoutRaw = localStorage.getItem(LEGACY_LAYOUT_KEY);
+    const parsedLegacyLayout = legacyLayoutRaw ? JSON.parse(legacyLayoutRaw) : null;
+    const layout = validateLayoutObject(parsedLegacyLayout) || cloneDefaultLayout();
 
-    return loaded;
+    return { era, layout };
   } catch {
-    return cloneDefaultLayout();
+    return { era: "1985", layout: cloneDefaultLayout() };
   }
 }
 
-function saveLayout(normalizedLayout) {
+function saveWorkspaceState(stateObj) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(normalizedLayout));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(stateObj));
   } catch (err) {
-    console.warn("Could not save dashboard layout:", err);
+    console.warn("Could not save dashboard workspace state:", err);
   }
 }
 
@@ -133,8 +152,8 @@ function applyDynamicWidgetScale(id, el, w, h) {
     const isTall = h > w * 1.15;
     el.classList.toggle("is-tall", isTall);
     const font = isTall
-      ? clamp(Math.min(h * 0.22, w * 0.24), 10, 34)
-      : clamp(Math.min(h * 0.38, w * 0.12), 10, 34);
+      ? clamp(Math.min((h / 3) * 0.42, w * 0.18), 9.5, 32)
+      : clamp(Math.min(h * 0.36, (w / 3) * 0.21), 9.5, 28);
     el.style.setProperty("--theme-btn-font", `${font.toFixed(1)}px`);
   } else if (id === "clock") {
     const isWide = w > h * 1.95 && h < 140;
@@ -177,7 +196,7 @@ export function initLayout({ setStatus } = {}) {
   const canvasEl = document.getElementById("dashboard-canvas");
   const ghostEl = document.getElementById("drag-ghost");
   const resetBtn = document.getElementById("reset-layout-btn");
-  if (!canvasEl) return;
+  if (!canvasEl) return null;
 
   const widgetEls = new Map();
   canvasEl.querySelectorAll(".dash-widget").forEach((el) => {
@@ -185,7 +204,6 @@ export function initLayout({ setStatus } = {}) {
     if (!id) return;
     widgetEls.set(id, el);
 
-    // Inject 8 resize handles onto each widget
     RESIZE_DIRS.forEach((dir) => {
       const handle = document.createElement("div");
       handle.className = "resize-handle";
@@ -195,7 +213,7 @@ export function initLayout({ setStatus } = {}) {
     });
   });
 
-  let normalized = loadSavedLayout();
+  const workspaceState = loadSavedWorkspaceState();
 
   function getCanvasSize() {
     return {
@@ -208,7 +226,7 @@ export function initLayout({ setStatus } = {}) {
     const { W, H } = getCanvasSize();
     const map = {};
     for (const id of WIDGET_IDS) {
-      const n = normalized[id];
+      const n = workspaceState.layout[id];
       const lim = WIDGET_LIMITS[id];
       const w = clamp(Math.round(n.w * W), Math.min(lim.minW, W), W);
       const h = clamp(Math.round(n.h * H), Math.min(lim.minH, H), H);
@@ -234,17 +252,16 @@ export function initLayout({ setStatus } = {}) {
   function commitPixelMap(pixelMap) {
     const { W, H } = getCanvasSize();
     for (const [id, rect] of Object.entries(pixelMap)) {
-      normalized[id] = {
+      workspaceState.layout[id] = {
         x: rect.x / W,
         y: rect.y / H,
         w: rect.w / W,
         h: rect.h / H
       };
     }
-    saveLayout(normalized);
+    saveWorkspaceState(workspaceState);
   }
 
-  // Dragging interaction
   function startDrag(id, e) {
     if (e.button !== 0 && e.pointerType === "mouse") return;
     if (e.target.closest("button, select, input, a, .resize-handle")) return;
@@ -309,7 +326,6 @@ export function initLayout({ setStatus } = {}) {
     window.addEventListener("pointercancel", onUp);
   }
 
-  // Resizing interaction
   function startResize(id, dir, e) {
     if (e.button !== 0 && e.pointerType === "mouse") return;
     e.preventDefault();
@@ -393,7 +409,6 @@ export function initLayout({ setStatus } = {}) {
     window.addEventListener("pointercancel", onUp);
   }
 
-  // Bind drag & resize listeners
   canvasEl.addEventListener("pointerdown", (e) => {
     const handle = e.target.closest(".resize-handle");
     if (handle) {
@@ -410,14 +425,13 @@ export function initLayout({ setStatus } = {}) {
 
   if (resetBtn) {
     resetBtn.addEventListener("click", () => {
-      normalized = cloneDefaultLayout();
-      saveLayout(normalized);
+      workspaceState.layout = cloneDefaultLayout();
+      saveWorkspaceState(workspaceState);
       renderPixelMap(toPixelMap());
       setStatus?.("LAYOUT RESTORED TO DEFAULT.");
     });
   }
 
-  // Keep layout scaled cleanly on window resize
   let resizeRaf = null;
   window.addEventListener("resize", () => {
     if (resizeRaf) cancelAnimationFrame(resizeRaf);
@@ -426,6 +440,16 @@ export function initLayout({ setStatus } = {}) {
     });
   });
 
-  // Initial render
   renderPixelMap(toPixelMap());
+
+  return {
+    getEra() {
+      return workspaceState.era;
+    },
+    setEra(era) {
+      if (!VALID_ERAS.has(era)) return;
+      workspaceState.era = era;
+      saveWorkspaceState(workspaceState);
+    }
+  };
 }
