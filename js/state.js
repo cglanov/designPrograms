@@ -93,3 +93,32 @@ export function getTargetStudents() {
     students: matching
   };
 }
+
+/**
+ * Gets the current class note and teacher name from state based on selected teacher or active class.
+ * @returns {{ teacher: string|null, note: string }}
+ */
+export function getCurrentClassNote() {
+  const { students } = getTargetStudents();
+  if (!students || students.length === 0) {
+    return { teacher: null, note: "" };
+  }
+  const teacher = students.teacherName || null;
+  const note = students.notes || "";
+  return { teacher, note };
+}
+
+/**
+ * Updates the in-memory note for all students belonging to the specified teacher.
+ * @param {string} teacherName 
+ * @param {string} newNote 
+ */
+export function updateInMemoryNote(teacherName, newNote) {
+  if (!teacherName || !state.allStudents) return;
+  state.allStudents.forEach((s) => {
+    if (s.teacherName === teacherName) {
+      s.notes = newNote;
+    }
+  });
+  emit("notesUpdated", { teacher: teacherName, note: newNote });
+}
