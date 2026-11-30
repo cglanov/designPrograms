@@ -1,4 +1,8 @@
 export const CONFIG = {
+  // Google Apps Script Web App Endpoint (for notes and incrementEarned)
+  webAppUrl: "https://script.google.com/macros/s/AKfycbwoqJGE84WpyEfYwfbNtVYLM0RBjwle7ydXxqMStJ79083GfHj2xKhjhwsp2PqTStf6/exec",
+  notesWebAppUrl: "https://script.google.com/macros/s/AKfycbwoqJGE84WpyEfYwfbNtVYLM0RBjwle7ydXxqMStJ79083GfHj2xKhjhwsp2PqTStf6/exec",
+
   // Original DESIGN DASHBOARD Google Sheet for sidebar links
   programSheetId: "1tnzfWk4ywTxh6VATfDt1LI2Ksgl8benu5vJ4K7JJFIM",
   get programGvizUrl() {
@@ -21,13 +25,13 @@ export const CONFIG = {
     scale: 1.5,
     fontSize: 12,
     textPositions: [
-      [176, 242],
-      [191, 281],
-      [505, 278],
-      [643, 277],
-      [261, 320],
-      [576, 319],
-      [223, 395]
+      ,
+      ,
+      ,
+      ,
+      ,
+      ,
+      
     ]
   },
 
