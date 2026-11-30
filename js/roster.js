@@ -2,7 +2,6 @@ import { CONFIG } from "./config.js";
 import { state, emit, on, getTargetStudents } from "./state.js";
 import { generateStudentTrackerPdf } from "./pdfTracker.js";
 
-// Lightweight RFC-4180 CSV parser (handles quoted commas safely)
 function parseCsv(text) {
   const rows = [];
   let row = [];
@@ -153,7 +152,7 @@ export async function initRoster({ setStatus, showError }) {
       const tr = document.createElement("tr");
 
       const nameTd = document.createElement("td");
-      const lastInit = student.studentLastName ? `${student.studentLastName[0]}.` : "";
+      const lastInit = student.studentLastName ? `${student.studentLastName}.` : "";
       const displayName = `${student.studentPreferredName || student.studentName} ${lastInit}`.trim();
 
       const nameBtn = document.createElement("button");
@@ -256,8 +255,8 @@ export async function initRoster({ setStatus, showError }) {
     const scheduleMap = {};
 
     for (const r of rows) {
-      const studentName = (r[0] || "").trim();
-      const teacherName = (r[3] || "").trim();
+      const studentName = (r || "").trim();
+      const teacherName = (r[7] || "").trim();
       if (!studentName || !teacherName) continue;
       if (studentName.toLowerCase() === "name" || studentName.toLowerCase() === "studentname") {
         continue;
@@ -265,17 +264,18 @@ export async function initRoster({ setStatus, showError }) {
 
       const entry = {
         studentName,
-        studentLastName: (r[1] || "").trim(),
+        studentLastName: (r[8] || "").trim(),
         studentPreferredName: (r[2] || studentName).trim(),
         teacherName,
-        gradeLevel: (r[4] || "").trim(),
-        schedule: (r[5] || "").trim(),
-        period: (r[6] || "").trim(),
-        computerSeat: (r[7] || "").trim(),
-        password: (r[8] || "").trim(),
-        classUnitsRaw: (r[9] || "").trim(),
-        halfSchedule: (r[11] || "").trim(),
-        halfPeriod: (r[12] || "").trim()
+        gradeLevel: (r[9] || "").trim(),
+        schedule: (r[10] || "").trim(),
+        period: (r[11] || "").trim(),
+        computerSeat: (r[12] || "").trim(),
+        password: (r[13] || "").trim(),
+        classUnitsRaw: (r[14] || "").trim(),
+        halfSchedule: (r[15] || "").trim(),
+        halfPeriod: (r[16] || "").trim(),
+        notes: (r[1] || "").trim() // Column N (index 13)
       };
       students.push(entry);
 
