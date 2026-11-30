@@ -137,7 +137,7 @@ body::after {
   font-family: inherit;
   font-size: 0.82rem;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
 }
 
 .term-btn.sm {
@@ -311,18 +311,18 @@ body::after {
 
 .theme-toggle-group {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.28rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.24rem;
 }
 
 .theme-widget.is-tall .theme-toggle-group {
   grid-template-columns: 1fr;
-  grid-template-rows: 1fr 1fr;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
 }
 
 .theme-widget .fill-btn {
-  font-size: var(--theme-btn-font, 13px);
-  padding: 0 0.2rem;
+  font-size: var(--theme-btn-font, 12px);
+  padding: 0 0.18rem;
 }
 
 .programs-widget .program-select {
@@ -856,13 +856,11 @@ body.theme-1997 {
   color: #000044;
 }
 
-/* Disable CRT scanlines and dark vignette in 1997 mode */
 body.theme-1997::before,
 body.theme-1997::after {
   display: none;
 }
 
-/* Classic 1997 Tiled Starfield / Blueprint Backdrop */
 body.theme-1997 .terminal-frame {
   background-color: #0a1938;
   background-image:
@@ -877,7 +875,6 @@ body.theme-1997 .dim {
   color: #464e7a;
 }
 
-/* 3D Beveled Silver-Periwinkle 1997 Table Windows */
 body.theme-1997 .panel.dash-widget {
   background: linear-gradient(180deg, #e8eaf6 0%, #d4d7eb 100%);
   border-top: 2px solid #ffffff;
@@ -901,7 +898,6 @@ body.theme-1997 .panel.dash-widget.is-resizing {
   box-shadow: 5px 5px 0 rgba(0, 0, 25, 0.65), 0 0 0 2px #00ccff;
 }
 
-/* Classic Netscape / Windows 98 / Mac OS 8 Gradient Title Bars */
 body.theme-1997 .panel-header,
 body.theme-1997 .mini-drag-bar {
   background: linear-gradient(90deg, #000080 0%, #1064b8 65%, #009999 100%);
@@ -929,7 +925,6 @@ body.theme-1997 .panel-header .dim {
   font-weight: 400;
 }
 
-/* Raised 3D Beveled 1997 Buttons */
 body.theme-1997 .term-btn {
   background: linear-gradient(180deg, #f4f5fa 0%, #cfd3e6 100%);
   color: #000055;
@@ -968,7 +963,6 @@ body.theme-1997 .term-btn.danger:hover {
   color: #cc0033;
 }
 
-/* Sunken 3D White Form Dropdowns & Inputs */
 body.theme-1997 .term-select,
 body.theme-1997 .grace-label input {
   background: #ffffff;
@@ -986,7 +980,6 @@ body.theme-1997 .filter-field {
   font-weight: 700;
 }
 
-/* Classic 1997 Roster Table with Hyperlink-Blue Student Names */
 body.theme-1997 .roster-table-wrap {
   background: #ffffff;
   border-top: 2px solid #5c648a;
@@ -1037,7 +1030,6 @@ body.theme-1997 .pwd-cell.revealed {
   font-weight: 700;
 }
 
-/* 1997 Embedded Digital Applet Counters (Clock & Timer) */
 body.theme-1997 .clock-time,
 body.theme-1997 .timer-readout {
   font-family: 'Courier Prime', 'Courier New', monospace;
@@ -1067,7 +1059,6 @@ body.theme-1997 .clock-meta.dim {
   color: #006666;
 }
 
-/* 1997 Glossy Sunken Reward Tracker Bar */
 body.theme-1997 .tracker-bar-wrap {
   background: #b8bed4;
   border-top: 2px solid #5c648a;
@@ -1126,4 +1117,302 @@ body.theme-1997 .drag-ghost {
 body.theme-1997 .wb-toolbar {
   background: #d4d7eb;
   border-bottom: 2px solid #5c648a;
+}
+
+/* ==========================================================================
+   MODERN SLEEK 2020s DESIGN AESTHETIC
+   ========================================================================== */
+
+body.theme-modern {
+  --bg-color: #090d16;
+  --terminal-bg: #090d16;
+  --surface-hover: rgba(99, 102, 241, 0.14);
+  --phosphor: #f1f5f9;
+  --phosphor-dim: #94a3b8;
+  --phosphor-border: rgba(255, 255, 255, 0.1);
+  --phosphor-glow: rgba(99, 102, 241, 0.28);
+  --amber: #f59e0b;
+  --error-color: #f43f5e;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: #f1f5f9;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.theme-modern::before,
+body.theme-modern::after {
+  display: none;
+}
+
+body.theme-modern .terminal-frame {
+  background-color: #080c14;
+  background-image:
+    radial-gradient(circle at 14% 12%, rgba(99, 102, 241, 0.16) 0%, transparent 42%),
+    radial-gradient(circle at 86% 88%, rgba(16, 185, 129, 0.12) 0%, transparent 45%),
+    linear-gradient(180deg, #0b101d 0%, #070a11 100%);
+  padding: 0.55rem 0.85rem 0.85rem;
+  gap: 0.45rem;
+}
+
+body.theme-modern .dim {
+  color: #94a3b8;
+}
+
+/* Sleek Frosted Glass Bento Cards */
+body.theme-modern .panel.dash-widget {
+  background: rgba(17, 24, 39, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  box-shadow:
+    0 8px 24px -4px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  padding: 0.65rem 0.85rem;
+  gap: 0.5rem;
+}
+
+body.theme-modern .panel.dash-widget.control-widget {
+  padding: 0.4rem 0.55rem 0.55rem;
+  gap: 0.32rem;
+}
+
+body.theme-modern .panel.dash-widget:hover {
+  border-color: rgba(129, 140, 248, 0.35);
+  box-shadow:
+    0 12px 28px -4px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+body.theme-modern .panel.dash-widget.is-dragging,
+body.theme-modern .panel.dash-widget.is-resizing {
+  border-color: #818cf8;
+  box-shadow:
+    0 18px 36px -6px rgba(0, 0, 0, 0.65),
+    0 0 0 2px rgba(129, 140, 248, 0.35);
+}
+
+body.theme-modern .panel-header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  padding-bottom: 0.35rem;
+  font-weight: 600;
+  font-size: 0.72rem;
+  letter-spacing: 0.07em;
+  color: #94a3b8;
+}
+
+body.theme-modern .mini-drag-bar {
+  font-weight: 600;
+  font-size: 0.64rem;
+  letter-spacing: 0.07em;
+  color: #94a3b8;
+}
+
+body.theme-modern .grip-dots {
+  color: #818cf8;
+  opacity: 0.85;
+}
+
+/* Contemporary Rounded Pill/Soft Controls */
+body.theme-modern .term-btn {
+  background: rgba(255, 255, 255, 0.05);
+  color: #f1f5f9;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  letter-spacing: 0.02em;
+}
+
+body.theme-modern .term-btn.xs {
+  border-radius: 999px;
+  padding: 0.18rem 0.6rem;
+}
+
+body.theme-modern .term-btn:hover,
+body.theme-modern .term-btn:focus-visible {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+body.theme-modern .term-btn.active {
+  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+  border-color: rgba(165, 180, 252, 0.5);
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(99, 102, 241, 0.4);
+}
+
+body.theme-modern .term-btn.danger {
+  background: rgba(244, 63, 94, 0.12);
+  color: #fda4af;
+  border-color: rgba(244, 63, 94, 0.28);
+}
+
+body.theme-modern .term-btn.danger:hover {
+  background: rgba(244, 63, 94, 0.22);
+  border-color: #f43f5e;
+  color: #ffffff;
+}
+
+body.theme-modern .term-select,
+body.theme-modern .grace-label input {
+  background: rgba(15, 23, 42, 0.85);
+  color: #f1f5f9;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+body.theme-modern .term-select:focus,
+body.theme-modern .grace-label input:focus {
+  border-color: #818cf8;
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
+}
+
+body.theme-modern .filter-field {
+  font-weight: 600;
+  color: #94a3b8;
+  letter-spacing: 0.04em;
+}
+
+/* Modern Roster Table */
+body.theme-modern .roster-table-wrap {
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+}
+
+body.theme-modern .roster-table th {
+  background: rgba(30, 41, 59, 0.85);
+  color: #94a3b8;
+  font-weight: 600;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+body.theme-modern .roster-table td {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+  font-weight: 500;
+}
+
+body.theme-modern .roster-table tbody tr {
+  transition: background-color 0.12s ease;
+}
+
+body.theme-modern .roster-table tbody tr:hover {
+  background: rgba(99, 102, 241, 0.14);
+}
+
+body.theme-modern .student-pdf-btn {
+  font-weight: 500;
+  color: #f1f5f9;
+}
+
+body.theme-modern .student-pdf-btn .pdf-tag {
+  background: rgba(99, 102, 241, 0.2);
+  color: #a5b4fc;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.72em;
+  font-weight: 600;
+}
+
+body.theme-modern .pwd-cell.revealed {
+  color: #fbbf24;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Modern Tabular Digital Clock & Timer */
+body.theme-modern .clock-time,
+body.theme-modern .timer-readout {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  text-shadow: none;
+}
+
+body.theme-modern .timer-readout.deducting {
+  color: #fb7185;
+  text-shadow: 0 0 14px rgba(244, 63, 94, 0.35);
+}
+
+body.theme-modern .clock-meta {
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+body.theme-modern .clock-meta.dim {
+  color: #818cf8;
+  font-weight: 500;
+}
+
+/* Modern Pill Reward Tracker Bar */
+body.theme-modern .tracker-bar-wrap {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+}
+
+body.theme-modern .tracker-bar-fill {
+  background: linear-gradient(90deg, #10b981 0%, #34d399 100%);
+  border-radius: 999px;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+}
+
+body.theme-modern .tracker-bar-fill.low {
+  background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 100%);
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
+}
+
+body.theme-modern .tracker-bar-fill.critical {
+  background: linear-gradient(90deg, #e11d48 0%, #fb7185 100%);
+  box-shadow: 0 0 12px rgba(244, 63, 94, 0.35);
+}
+
+body.theme-modern .tracker-big {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  text-shadow: none;
+}
+
+body.theme-modern .tracker-units {
+  color: #34d399;
+  font-weight: 600;
+}
+
+body.theme-modern .ifthen-status {
+  color: #a5b4fc;
+  font-weight: 600;
+}
+
+body.theme-modern .ifthen-btn {
+  border-radius: 10px;
+}
+
+body.theme-modern .ifthen-btn .dim {
+  color: #818cf8;
+}
+
+body.theme-modern .resize-handle[data-dir="se"]::after {
+  border-right: 2px solid rgba(148, 163, 184, 0.45);
+  border-bottom: 2px solid rgba(148, 163, 184, 0.45);
+  border-bottom-right-radius: 3px;
+}
+
+body.theme-modern .drag-ghost {
+  border: 1.5px dashed #fb7185;
+  background: rgba(244, 63, 94, 0.14);
+  border-radius: 14px;
+  color: #fda4af;
+  font-weight: 600;
+}
+
+body.theme-modern .wb-toolbar {
+  background: rgba(15, 23, 42, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
