@@ -93,7 +93,7 @@
         </div>
         <div class="control-widget-body">
           <button type="button" id="bell-btn" class="term-btn fill-btn" title="Play Notification Bell">
-            [BELL]
+            BELL
           </button>
         </div>
       </section>
@@ -105,12 +105,12 @@
         </div>
         <div class="control-widget-body">
           <button type="button" id="board-open-btn" class="term-btn fill-btn" title="Open Whiteboard">
-            [WHITEBOARD]
+            WHITEBOARD
           </button>
         </div>
       </section>
 
-      <!-- 5. Aesthetic Toggle Element (1985 / 1997 / MODERN) & Reset Layout -->
+      <!-- 5. Aesthetic Toggle & Layout Reset Element (1985 / 1997 / MODERN / RESET) -->
       <section class="panel dash-widget control-widget theme-widget" data-widget-id="theme" aria-label="Program Design Aesthetic">
         <div class="mini-drag-bar widget-drag-handle" title="Drag to move">
           <span class="grip-dots">⋮⋮</span> ERA
@@ -126,7 +126,7 @@
             MODERN
           </button>
           <button type="button" id="reset-layout-btn" class="term-btn fill-btn" title="Restore Default Panel Arrangement">
-            [RESET LAYOUT]
+            RESET LAYOUT
           </button>
         </div>
       </section>
@@ -137,20 +137,10 @@
           <span><span class="grip-dots">⋮⋮</span> CLOCK // PERIOD</span>
         </div>
         <div class="clock-widget-body" id="corner-hud">
-          <div class="clock-text-group">
-            <div class="clock-time" id="hud-clock">--:-- --</div>
-            <div class="clock-details">
-              <div class="clock-meta" id="hud-period">NO ACTIVE PERIOD</div>
-              <div class="clock-meta dim" id="hud-remaining">--</div>
-            </div>
-          </div>
-
-          <div class="clock-donut-wrap" id="clock-donut-wrap" aria-hidden="true">
-            <svg class="clock-donut" viewBox="0 0 100 100">
-              <circle class="donut-elapsed" cx="50" cy="50" r="40" />
-              <circle class="donut-remaining" id="clock-donut-remaining" cx="50" cy="50" r="40" />
-            </svg>
-            <span class="donut-label" id="clock-donut-pct">--%</span>
+          <div class="clock-time" id="hud-clock">--:-- --</div>
+          <div class="clock-details">
+            <div class="clock-meta" id="hud-period">NO ACTIVE PERIOD</div>
+            <div class="clock-meta dim" id="hud-remaining">--</div>
           </div>
         </div>
       </section>
@@ -159,7 +149,7 @@
       <section class="panel dash-widget tracker-panel" data-widget-id="tracker" aria-label="Timer and Reward Tracker">
         <div class="panel-header widget-drag-handle" title="Drag to move">
           <span><span class="grip-dots">⋮⋮</span> TIMER // REWARD TRACKER</span>
-          <button type="button" id="tracker-reset-btn" class="term-btn sm">[100%]</button>
+          <button type="button" id="tracker-reset-btn" class="term-btn sm">100%</button>
         </div>
 
         <div class="merged-tracker-body">
@@ -171,18 +161,18 @@
                 GRACE:
                 <input type="number" id="timer-grace" min="0" max="600" value="10" />s
               </label>
-              <button type="button" id="timer-toggle-btn" class="term-btn sm">[START]</button>
-              <button type="button" id="timer-reset-btn" class="term-btn sm">[RST]</button>
+              <button type="button" id="timer-toggle-btn" class="term-btn sm">START</button>
+              <button type="button" id="timer-reset-btn" class="term-btn sm">RST</button>
             </div>
           </div>
 
           <!-- Reward Bar & Units Section -->
           <div class="tracker-body">
-            <button type="button" id="tracker-dec-btn" class="term-btn" title="Decrease">[-]</button>
+            <button type="button" id="tracker-dec-btn" class="term-btn" title="Decrease">-</button>
             <div class="tracker-bar-wrap">
               <div class="tracker-bar-fill" id="tracker-bar-fill" style="width: 100%"></div>
             </div>
-            <button type="button" id="tracker-inc-btn" class="term-btn" title="Increase">[+]</button>
+            <button type="button" id="tracker-inc-btn" class="term-btn" title="Increase">+</button>
           </div>
 
           <div class="tracker-stats">
@@ -196,7 +186,7 @@
       <section class="panel dash-widget ifthen-panel" data-widget-id="ifthen" aria-label="If Then Audio Prompts">
         <div class="panel-header widget-drag-handle" title="Drag to move">
           <span><span class="grip-dots">⋮⋮</span> IF / THEN SEQUENCER</span>
-          <button type="button" id="ifthen-stop-btn" class="term-btn sm danger">[STOP]</button>
+          <button type="button" id="ifthen-stop-btn" class="term-btn sm danger">STOP</button>
         </div>
         <div class="ifthen-status dim" id="ifthen-status">IDLE // READY</div>
         <div class="ifthen-list" id="ifthen-list"></div>
@@ -208,11 +198,11 @@
   <div class="whiteboard-overlay hidden" id="whiteboard-overlay" aria-hidden="true">
     <div class="wb-toolbar">
       <div class="wb-group">
-        <button type="button" class="term-btn sm active" data-wb-tool="draw">[DRAW]</button>
-        <button type="button" class="term-btn sm" data-wb-tool="erase">[ERASE]</button>
-        <button type="button" class="term-btn sm" data-wb-tool="fill">[FILL]</button>
-        <button type="button" id="wb-add-text-btn" class="term-btn sm" title="Add Editable Text Box">[+ TEXT]</button>
-        <button type="button" id="wb-import-btn" class="term-btn sm" title="Import Image File from Computer">[IMPORT IMG]</button>
+        <button type="button" class="term-btn sm active" data-wb-tool="draw">DRAW</button>
+        <button type="button" class="term-btn sm" data-wb-tool="erase">ERASE</button>
+        <button type="button" class="term-btn sm" data-wb-tool="fill">FILL</button>
+        <button type="button" id="wb-add-text-btn" class="term-btn sm" title="Add Editable Text Box">+ TEXT</button>
+        <button type="button" id="wb-import-btn" class="term-btn sm" title="Import Image File from Computer">IMPORT IMG</button>
         <input type="file" id="wb-import-input" accept="image/*" multiple class="hidden" />
       </div>
 
@@ -237,10 +227,10 @@
       </div>
 
       <div class="wb-group">
-        <button type="button" id="wb-save-btn" class="term-btn sm" title="Save Whiteboard PNG to Desktop/boards">[SAVE PNG]</button>
-        <button type="button" id="wb-theme-btn" class="term-btn sm">[BG: DARK]</button>
-        <button type="button" id="wb-clear-btn" class="term-btn sm">[CLEAR]</button>
-        <button type="button" id="wb-exit-btn" class="term-btn sm danger">[EXIT]</button>
+        <button type="button" id="wb-save-btn" class="term-btn sm" title="Save Whiteboard PNG to Desktop/boards">SAVE PNG</button>
+        <button type="button" id="wb-theme-btn" class="term-btn sm">BG: DARK</button>
+        <button type="button" id="wb-clear-btn" class="term-btn sm">CLEAR</button>
+        <button type="button" id="wb-exit-btn" class="term-btn sm danger">EXIT</button>
       </div>
     </div>
 
