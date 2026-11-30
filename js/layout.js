@@ -8,10 +8,10 @@ const VALID_ERAS = new Set(["1985", "1997", "MODERN"]);
 
 const DEFAULT_LAYOUT = {
   roster:     { x: 0.00, y: 0.00,  w: 0.38, h: 1.00 },
-  programs:   { x: 0.39, y: 0.00,  w: 0.18, h: 0.11 },
-  bell:       { x: 0.58, y: 0.00,  w: 0.09, h: 0.11 },
-  whiteboard: { x: 0.68, y: 0.00,  w: 0.13, h: 0.11 },
-  theme:      { x: 0.82, y: 0.00,  w: 0.18, h: 0.11 },
+  programs:   { x: 0.39, y: 0.00,  w: 0.16, h: 0.11 },
+  bell:       { x: 0.56, y: 0.00,  w: 0.08, h: 0.11 },
+  whiteboard: { x: 0.65, y: 0.00,  w: 0.11, h: 0.11 },
+  theme:      { x: 0.77, y: 0.00,  w: 0.23, h: 0.11 },
   clock:      { x: 0.39, y: 0.125, w: 0.25, h: 0.265 },
   tracker:    { x: 0.65, y: 0.125, w: 0.35, h: 0.265 },
   ifthen:     { x: 0.39, y: 0.405, w: 0.61, h: 0.595 }
@@ -22,7 +22,7 @@ const WIDGET_LIMITS = {
   programs:   { minW: 115, minH: 52 },
   bell:       { minW: 72,  minH: 52 },
   whiteboard: { minW: 95,  minH: 52 },
-  theme:      { minW: 130, minH: 52 },
+  theme:      { minW: 155, minH: 52 },
   clock:      { minW: 165, minH: 88 },
   tracker:    { minW: 225, minH: 120 },
   ifthen:     { minW: 195, minH: 145 }
@@ -150,10 +150,18 @@ function applyDynamicWidgetScale(id, el, w, h) {
     el.style.setProperty("--btn-font", `${font.toFixed(1)}px`);
   } else if (id === "theme") {
     const isTall = h > w * 1.15;
+    const isCompact = !isTall && w < 300;
     el.classList.toggle("is-tall", isTall);
-    const font = isTall
-      ? clamp(Math.min((h / 3) * 0.42, w * 0.18), 9.5, 32)
-      : clamp(Math.min(h * 0.36, (w / 3) * 0.21), 9.5, 28);
+    el.classList.toggle("is-compact", isCompact);
+
+    let font;
+    if (isTall) {
+      font = clamp(Math.min((h / 4) * 0.42, w * 0.11), 8.5, 28);
+    } else if (isCompact) {
+      font = clamp(Math.min((h / 2) * 0.42, (w / 2) * 0.11), 8.5, 24);
+    } else {
+      font = clamp(Math.min(h * 0.34, (w / 4) * 0.12), 8.5, 24);
+    }
     el.style.setProperty("--theme-btn-font", `${font.toFixed(1)}px`);
   } else if (id === "clock") {
     const isWide = w > h * 1.95 && h < 140;
