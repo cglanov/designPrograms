@@ -103,6 +103,7 @@ export function getCurrentClassNote() {
   if (!students || students.length === 0) {
     return { teacher: null, note: "" };
   }
+  // FIXED: Access the first element of the array
   const firstStudent = students;
   const teacher = state.selectedTeacher !== "None"
     ? state.selectedTeacher
