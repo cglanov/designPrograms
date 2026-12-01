@@ -117,7 +117,7 @@ export function initAudio() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "term-btn ifthen-btn";
-    btn.innerHTML = `<span>IF ___, THEN {${label}}</span><span class="dim">[▶]</span>`;
+    btn.innerHTML = `<span>IF ___, THEN {${label}}</span><span class="dim">▶</span>`;
     btn.addEventListener("click", () => startIfThenSequence(index, label));
     listEl.appendChild(btn);
   });
