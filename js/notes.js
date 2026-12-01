@@ -1,6 +1,9 @@
 import { CONFIG } from "./config.js";
 import { state, on, emit, getTargetStudents } from "./state.js";
 
+// Tracks optimistic edits while Google Sheets clears and writes new values
+const pendingNotes = new Map();
+
 /**
  * Gets the current class note and teacher name from state.
  * @returns {{ teacher: string|null, note: string }}
@@ -10,11 +13,23 @@ export function getCurrentClassNote() {
   if (!students || students.length === 0) {
     return { teacher: null, note: "" };
   }
-  const firstStudent = students;
+
+  const firstStudent = students[0];
   const teacher = state.selectedTeacher !== "None"
     ? state.selectedTeacher
     : (firstStudent.teacherName || null);
-  const note = firstStudent.notes || "";
+
+  // 1. Prioritize pending local edits while backend is syncing
+  if (teacher && pendingNotes.has(teacher)) {
+    return { teacher, note: pendingNotes.get(teacher) };
+  }
+
+  // 2. Find any student row for this teacher that contains Column N text
+  const studentWithNote = students.find(
+    (s) => s.notes && String(s.notes).trim().length > 0
+  );
+  const note = studentWithNote ? String(studentWithNote.notes) : "";
+
   return { teacher, note };
 }
 
@@ -48,9 +63,6 @@ export function initNotes() {
 
   let currentTeacher = null;
 
-  /**
-   * Renders the current class note based on the active/selected class.
-   */
   function renderNotes() {
     const { teacher, note } = getCurrentClassNote();
     currentTeacher = teacher;
@@ -68,12 +80,13 @@ export function initNotes() {
     } else {
       displayEl.innerHTML = `<span class="dim">(Click to add note for ${teacher}...)</span>`;
     }
-    editorEl.value = note;
+
+    // Do not overwrite active typing if the user is currently focused in the editor
+    if (document.activeElement !== editorEl) {
+      editorEl.value = note;
+    }
   }
 
-  /**
-   * Switches from display view to interactive textarea editor mode.
-   */
   function enterEditMode() {
     if (!currentTeacher) return;
     displayEl.classList.add("hidden");
@@ -82,44 +95,47 @@ export function initNotes() {
     editorEl.select();
   }
 
-  /**
-   * Saves the note in-memory and pushes the update to Google Sheets via Apps Script.
-   */
   async function saveNote() {
     if (!currentTeacher) return;
 
+    const targetTeacher = currentTeacher;
     const newNote = editorEl.value.trim();
 
-    // Revert view to display element
+    // Lock in the optimistic edit immediately so background reloads don't wipe it
+    pendingNotes.set(targetTeacher, newNote);
+
     displayEl.classList.remove("hidden");
     editorEl.classList.add("hidden");
 
-    // Update in-memory state and refresh UI
-    updateInMemoryNote(currentTeacher, newNote);
+    updateInMemoryNote(targetTeacher, newNote);
     renderNotes();
 
-    // Persist to Google Spreadsheet via Web App endpoint
     const webAppUrl = CONFIG.notesWebAppUrl || CONFIG.webAppUrl;
     if (webAppUrl) {
       try {
         const queryParams = new URLSearchParams({
           action: "updateNote",
-          teacher: currentTeacher,
+          teacher: targetTeacher,
           note: newNote
         });
-        await fetch(`${webAppUrl}?${queryParams.toString()}`);
+        const response = await fetch(`${webAppUrl}?${queryParams.toString()}`);
+        const result = await response.json();
+
+        // Once the backend confirms the write, re-sync memory and release the lock
+        if (result.status === "success" && pendingNotes.get(targetTeacher) === newNote) {
+          updateInMemoryNote(targetTeacher, newNote);
+          pendingNotes.delete(targetTeacher);
+        }
       } catch (err) {
         console.warn("Could not save note to Google Sheets:", err);
       }
     }
   }
 
-  // --- Interaction Listeners ---
   displayEl.addEventListener("click", enterEditMode);
   editorEl.addEventListener("blur", saveNote);
 
   editorEl.addEventListener("keydown", (e) => {
-    // ESC cancels edit mode without saving changes
     if (e.key === "Escape") {
       const { note } = getCurrentClassNote();
       editorEl.value = note;
@@ -128,11 +144,15 @@ export function initNotes() {
     }
   });
 
-  // Re-render notes automatically on schedule/period/filter changes
   on("periodChanged", renderNotes);
   on("filterChanged", renderNotes);
-  on("rosterLoaded", renderNotes);
+  on("rosterLoaded", () => {
+    // Re-apply any pending local edits onto the newly fetched student objects
+    pendingNotes.forEach((note, teacher) => {
+      updateInMemoryNote(teacher, note);
+    });
+    renderNotes();
+  });
 
-  // Initial render on boot
   renderNotes();
 }
