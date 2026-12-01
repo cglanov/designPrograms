@@ -152,7 +152,7 @@ export async function initRoster({ setStatus, showError }) {
       const tr = document.createElement("tr");
 
       const nameTd = document.createElement("td");
-      const lastInit = student.studentLastName ? `${student.studentLastName}.` : "";
+      const lastInit = student.studentLastName ? `${student.studentLastName[0]}.` : "";
       const displayName = `${student.studentPreferredName || student.studentName} ${lastInit}`.trim();
 
       const nameBtn = document.createElement("button");
@@ -255,8 +255,11 @@ export async function initRoster({ setStatus, showError }) {
     const scheduleMap = {};
 
     for (const r of rows) {
-      const studentName = (r || "").trim();
-      const teacherName = (r[7] || "").trim();
+      if (!Array.isArray(r)) continue;
+      const cell = (idx) => String(r[idx] ?? "").trim();
+
+      const studentName = cell(0);
+      const teacherName = cell(3);
       if (!studentName || !teacherName) continue;
       if (studentName.toLowerCase() === "name" || studentName.toLowerCase() === "studentname") {
         continue;
@@ -264,18 +267,18 @@ export async function initRoster({ setStatus, showError }) {
 
       const entry = {
         studentName,
-        studentLastName: (r[8] || "").trim(),
-        studentPreferredName: (r[2] || studentName).trim(),
+        studentLastName: cell(1),
+        studentPreferredName: cell(2) || studentName,
         teacherName,
-        gradeLevel: (r[9] || "").trim(),
-        schedule: (r[10] || "").trim(),
-        period: (r[11] || "").trim(),
-        computerSeat: (r[12] || "").trim(),
-        password: (r[13] || "").trim(),
-        classUnitsRaw: (r[14] || "").trim(),
-        halfSchedule: (r[15] || "").trim(),
-        halfPeriod: (r[16] || "").trim(),
-        notes: (r[1] || "").trim() // Column N (index 13)
+        gradeLevel: cell(4),
+        schedule: cell(5),
+        period: cell(6),
+        computerSeat: cell(7),
+        password: cell(8),
+        classUnitsRaw: cell(9),
+        halfSchedule: cell(11),
+        halfPeriod: cell(12),
+        notes: cell(13) // Column N (index 13)
       };
       students.push(entry);
 
