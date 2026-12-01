@@ -6,6 +6,7 @@ const pendingNotes = new Map();
 
 /**
  * Gets the current class note and teacher name from state.
+ * Collects any non-empty Column N text across the selected teacher's rows.
  * @returns {{ teacher: string|null, note: string }}
  */
 export function getCurrentClassNote() {
@@ -14,23 +15,30 @@ export function getCurrentClassNote() {
     return { teacher: null, note: "" };
   }
 
-  const firstStudent = students[0];
-  const teacher = state.selectedTeacher !== "None"
-    ? state.selectedTeacher
-    : (firstStudent.teacherName || null);
+  const teacher =
+    state.selectedTeacher !== "None"
+      ? state.selectedTeacher
+      : students[0].teacherName || null;
 
   // 1. Prioritize pending local edits while backend is syncing
   if (teacher && pendingNotes.has(teacher)) {
     return { teacher, note: pendingNotes.get(teacher) };
   }
 
-  // 2. Find any student row for this teacher that contains Column N text
-  const studentWithNote = students.find(
-    (s) => s.notes && String(s.notes).trim().length > 0
-  );
-  const note = studentWithNote ? String(studentWithNote.notes) : "";
+  // 2. Collect all unique non-empty Column N strings for this teacher
+  const teacherRows = teacher
+    ? state.allStudents.filter((s) => s.teacherName === teacher)
+    : students;
 
-  return { teacher, note };
+  const uniqueNotes = [];
+  for (const s of teacherRows) {
+    const val = s.notes != null ? String(s.notes).trim() : "";
+    if (val.length > 0 && !uniqueNotes.includes(val)) {
+      uniqueNotes.push(val);
+    }
+  }
+
+  return { teacher, note: uniqueNotes.join("\n") };
 }
 
 /**
