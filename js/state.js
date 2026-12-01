@@ -103,15 +103,18 @@ export function getCurrentClassNote() {
   if (!students || students.length === 0) {
     return { teacher: null, note: "" };
   }
-  const teacher = students.teacherName || null;
-  const note = students.notes || "";
+  const firstStudent = students;
+  const teacher = state.selectedTeacher !== "None"
+    ? state.selectedTeacher
+    : (firstStudent.teacherName || null);
+  const note = firstStudent.notes || "";
   return { teacher, note };
 }
 
 /**
  * Updates the in-memory note for all students belonging to the specified teacher.
- * @param {string} teacherName 
- * @param {string} newNote 
+ * @param {string} teacherName
+ * @param {string} newNote
  */
 export function updateInMemoryNote(teacherName, newNote) {
   if (!teacherName || !state.allStudents) return;
