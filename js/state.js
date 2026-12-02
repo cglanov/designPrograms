@@ -5,6 +5,7 @@ const listeners = new Map();
 export const state = {
   allStudents: [],
   scheduleMap: {},
+  todaySchedule: "All", // Holds today's schedule type once fetched
   selectedSchedule: "All",
   selectedGrade: "All",
   selectedTeacher: "None",
@@ -93,5 +94,3 @@ export function getTargetStudents() {
     students: matching
   };
 }
-
-
