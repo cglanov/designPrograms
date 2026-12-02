@@ -69,6 +69,7 @@ export async function initRoster({ setStatus, showError }) {
   const gradeSel = document.getElementById("filter-grade");
   const teacherSel = document.getElementById("filter-teacher");
   const dataSel = document.getElementById("filter-data");
+  const todayBtn = document.getElementById("roster-today-btn");
   const tableWrapEl = document.getElementById("roster-table-wrap");
   const colNameEl = document.getElementById("roster-col-name");
   const colDataEl = document.getElementById("roster-col-data");
@@ -218,6 +219,19 @@ export async function initRoster({ setStatus, showError }) {
     window.addEventListener("resize", fitRosterToHeight);
   }
 
+  // Handler for TODAY button click
+  if (todayBtn) {
+    todayBtn.addEventListener("click", () => {
+      if (state.todaySchedule && state.selectedSchedule !== state.todaySchedule) {
+        state.selectedSchedule = state.todaySchedule;
+        scheduleSel.value = state.todaySchedule;
+        updateTeacherOptions();
+        renderTable();
+        emit("filterChanged");
+      }
+    });
+  }
+
   scheduleSel.addEventListener("change", () => {
     state.selectedSchedule = scheduleSel.value;
     updateTeacherOptions();
@@ -246,11 +260,47 @@ export async function initRoster({ setStatus, showError }) {
   on("periodChanged", renderTable);
 
   try {
-    const res = await fetch(CONFIG.classesCsvUrl);
-    if (!res.ok) throw new Error(`HTTP ${res.status} fetching class roster CSV.`);
-    const csvText = await res.text();
+    // 1. Fetch both Roster and Master Schedule CSVs concurrently
+    const [resRoster, resSchedule] = await Promise.all([
+      fetch(CONFIG.classesCsvUrl),
+      fetch(CONFIG.masterScheduleCsvUrl).catch(() => null)
+    ]);
+
+    if (!resRoster.ok) throw new Error(`HTTP ${resRoster.status} fetching class roster CSV.`);
+    const csvText = await resRoster.text();
     const rows = parseCsv(csvText);
 
+    // 2. Parse Master Schedule for today's date match
+    if (resSchedule && resSchedule.ok) {
+      const schedCsvText = await resSchedule.text();
+      const schedRows = parseCsv(schedCsvText);
+      const now = new Date();
+      const currentMonth = now.getMonth() + 1;
+      const currentDate = now.getDate();
+
+      for (const r of schedRows) {
+        if (!Array.isArray(r) || r.length < 6) continue;
+        const dateCell = String(r[3] ?? "").trim();  // Column D (Index 3 - Date)
+        const schedCell = String(r[5] ?? "").trim(); // Column F (Index 5 - Schedule Type)
+
+        const parts = dateCell.split("/");
+        if (parts.length >= 2) {
+          const rowMonth = parseInt(parts[0], 10);
+          const rowDate = parseInt(parts[1], 10);
+
+          if (rowMonth === currentMonth && rowDate === currentDate) {
+            if (CONFIG.schedules.includes(schedCell)) {
+              state.todaySchedule = schedCell;
+              state.selectedSchedule = schedCell;
+              scheduleSel.value = schedCell;
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    // 3. Process student rows
     const students = [];
     const scheduleMap = {};
 
@@ -323,3 +373,4 @@ export async function initRoster({ setStatus, showError }) {
     showError(`Roster load error: ${err.message}`);
   }
 }
+```[cite: 3]
