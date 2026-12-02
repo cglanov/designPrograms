@@ -373,4 +373,3 @@ export async function initRoster({ setStatus, showError }) {
     showError(`Roster load error: ${err.message}`);
   }
 }
-```[cite: 3]
