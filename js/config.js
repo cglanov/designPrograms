@@ -17,6 +17,13 @@ export const CONFIG = {
     return `https://docs.google.com/spreadsheets/d/${this.rosterSheetId}/gviz/tq?tqx=out:csv&sheet=${tab}`;
   },
 
+    // Master Schedule tab configuration
+  masterScheduleTabName: "master schedule",
+  get masterScheduleCsvUrl() {
+    const tab = encodeURIComponent(this.masterScheduleTabName);
+    return `https://docs.google.com/spreadsheets/d/${this.rosterSheetId}/gviz/tq?tqx=out:csv&sheet=${tab}`;
+  },
+
   // Click-to-download student behavior PDF settings
   pdfTracker: {
     templateUrl: "./tracker.pdf",
